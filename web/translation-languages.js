@@ -1,0 +1,11 @@
+(function(){
+ function create(prefix){const select=document.querySelector('#'+prefix),picker=document.querySelector('#'+prefix+'-picker'),trigger=document.querySelector('#'+prefix+'-trigger'),menu=document.querySelector('#'+prefix+'-menu'),flag=document.querySelector('#'+prefix+'-flag'),current=document.querySelector('#'+prefix+'-current'),options=[...menu.querySelectorAll('.language-option')];
+  function refresh(){const selected=options.find(o=>o.dataset.value===select.value)||options[0];flag.src='flags/'+selected.dataset.icon+'.svg';current.textContent=selected.dataset.label;for(const o of options){const active=o===selected;o.setAttribute('aria-selected',String(active));o.tabIndex=active?0:-1}}
+  function close(focus=false){menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus()}
+  function open(){if(trigger.disabled)return;menu.hidden=false;trigger.setAttribute('aria-expanded','true');(options.find(o=>o.dataset.value===select.value)||options[0]).focus()}
+  trigger.addEventListener('click',()=>menu.hidden?open():close());trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open()}});
+  for(const [i,o] of options.entries()){o.addEventListener('click',()=>{if(select.value!==o.dataset.value){select.value=o.dataset.value;select.dispatchEvent(new Event('change',{bubbles:true}))}refresh();close(true)});o.addEventListener('keydown',e=>{let next=i;if(e.key==='ArrowDown')next=(i+1)%options.length;else if(e.key==='ArrowUp')next=(i+options.length-1)%options.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=options.length-1;else if(e.key==='Escape'){e.preventDefault();close(true);return}else if(e.key==='Tab'){close();return}else return;e.preventDefault();options[next].focus()})}
+  document.addEventListener('click',e=>{if(!picker.contains(e.target)&&!menu.hidden)close()});select.addEventListener('change',refresh);refresh();return {refresh,setDisabled(v){trigger.disabled=v;if(v)close()}};
+ }
+ const source=create('translation-source'),target=create('translation-target');window.translationLanguages={sync(){source.refresh();target.refresh()},setDisabled(v){source.setDisabled(v);target.setDisabled(v)}};
+})();

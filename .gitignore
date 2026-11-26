@@ -1,0 +1,14 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/schemas/
+.venv/
+models/
+build/
+dist/
+target-portable/
+__pycache__/
+*.py[cod]
+*.spec
+app-config.json
+.app-config-*.tmp
+exports/

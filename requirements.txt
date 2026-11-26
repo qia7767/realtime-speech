@@ -1,0 +1,6 @@
+faster-whisper==1.2.1
+av==17.1.0
+pyinstaller==6.22.3
+soundcard==0.4.6
+opencc-python-reimplemented==0.1.7
+sentencepiece==0.2.1
