@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='speech-flags-',ignore_cleanup_errors=Tr
  if process.returncode:raise AssertionError(process.stderr[-1000:])
  result=results.get(timeout=8)
  assert [(item['value'],item['flag']) for item in result['choices']]==[('zh-CN','flags/cn.svg'),('zh-TW','flags/hk.svg'),('en','flags/us.svg'),('ja','flags/jp.svg')],result
- assert [item['tray'] for item in result['choices']]==[['退出程序','最小化到托盘'],['退出程式','最小化到系統匣'],['Exit application','Minimize to tray'],['アプリを終了','トレイに最小化']],result
+ assert [item['tray'] for item in result['choices']]==[['最小化到托盘','退出程序'],['最小化到系統匣','退出程式'],['Minimize to tray','Exit application'],['トレイに最小化','アプリを終了']],result
  assert result['inside'] and result['open'] and all(item['loaded'] for item in result['options']),result
  assert '中国語' in result['note'] and '広東語' in result['note'],result
  print('Flag picker opens within settings; all four SVGs load and choices stay synchronized')
