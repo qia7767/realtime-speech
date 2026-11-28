@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import queue
 import subprocess
+import sys
 import threading
 
 
@@ -14,7 +15,7 @@ def main():
     parser.add_argument('--audio', type=Path, required=True)
     args = parser.parse_args()
     app = args.app.resolve()
-    worker = app / 'worker' / 'whisper-worker.exe'
+    worker = app / 'worker' / ('whisper-worker.exe' if sys.platform == 'win32' else 'whisper-worker')
     env = dict(os.environ, HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
         WHISPER_MODEL=str(app / 'models' / 'faster-whisper-tiny'), PYTHONIOENCODING='utf-8')
     flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)

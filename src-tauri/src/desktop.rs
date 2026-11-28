@@ -75,7 +75,7 @@ fn setup_with_settings(app:&mut tauri::App,settings:&serde_json::Value)->tauri::
  apply_settings(app.handle(),settings);Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test,windows))]
 mod tests {
  use super::*;
  use std::{os::windows::process::CommandExt,process::{Command,Stdio},sync::{Arc,Mutex,atomic::AtomicUsize},time::{Duration,Instant,SystemTime,UNIX_EPOCH}};

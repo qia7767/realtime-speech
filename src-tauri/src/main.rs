@@ -1,7 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#[cfg(windows)]
 mod process_guard;
+#[cfg(target_os="linux")]
+#[path="process_guard_linux.rs"]
+mod process_guard;
+mod platform;
+use platform::BackgroundCommand;
 mod desktop;
-use std::{io::{BufRead,BufReader,Write},process::{Child,Command,Stdio},sync::Mutex,os::windows::process::CommandExt};
+use std::{io::{BufRead,BufReader,Write},process::{Child,Command,Stdio},sync::Mutex};
 use tauri::{Emitter,Manager,State};
 struct ManagedProcesses { job:Result<process_guard::ProcessJob,String>, closing:std::sync::atomic::AtomicBool }
 impl ManagedProcesses {
@@ -10,6 +16,8 @@ impl ManagedProcesses {
   use std::sync::atomic::Ordering;
   if self.closing.load(Ordering::SeqCst){return Err("程序正在关闭".into())}
   let job=self.job.as_ref().map_err(|e|format!("无法启用模型进程退出保护：{e}"))?;
+  #[cfg(target_os="linux")]
+  job.prepare(command);
   let mut child=command.spawn().map_err(|e|e.to_string())?;
   if let Err(e)=job.attach(&child){let _=child.kill();let _=child.wait();return Err(format!("无法设置模型进程退出保护：{e}"))}
   if self.closing.load(Ordering::SeqCst){let _=child.kill();let _=child.wait();return Err("程序正在关闭".into())}
@@ -29,7 +37,7 @@ fn load_model(app:tauri::AppHandle, state:State<WarmWorker>, worker:State<Worker
  let (worker_path,model)=worker_paths(&model_name)?;
  let mut slot=state.0.lock().map_err(|e|e.to_string())?;
  if let Some(mut old)=slot.take(){old.cancelled.store(true,Ordering::SeqCst);let _=old.child.kill();let _=old.child.wait();}
- let mut command=Command::new(worker_path);command.args(["--preload",&device,&precision]).env("WHISPER_MODEL",model).env("PYTHONIOENCODING","utf-8").env("HF_HUB_OFFLINE","1").env("TRANSFORMERS_OFFLINE","1").creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+ let mut command=Command::new(worker_path);command.args(["--preload",&device,&precision]).env("WHISPER_MODEL",model).env("PYTHONIOENCODING","utf-8").env("HF_HUB_OFFLINE","1").env("TRANSFORMERS_OFFLINE","1").background().stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
  let mut child=app.state::<ManagedProcesses>().spawn(&mut command)?;
  if let Some(stderr)=child.stderr.take(){std::thread::spawn(move||{for line in BufReader::new(stderr).lines(){if line.is_err(){break}}});}
  let stdout=child.stdout.take().ok_or("无法读取识别组件输出")?;
@@ -56,7 +64,7 @@ async fn translate_text(app:tauri::AppHandle, direction:String, text:String, wor
    let model_direction=match direction.as_str(){"en-yue"=>"en-zh","yue-en"=>"zh-en","ja-zh"|"ja-yue"=>"ja-en","zh-ja"|"yue-ja"=>"zh-en",_=>direction.as_str()};
    let model=worker.parent().and_then(|p|p.parent()).ok_or("无法定位翻译模型")?.join("models").join(format!("opus-mt-{model_direction}"));
    if !model.join("model.bin").is_file(){return Err("未找到本地翻译模型，请保持便携版文件夹完整".into());}
-   let mut command=Command::new(worker);command.arg("--translation-worker").env("PYTHONIOENCODING","utf-8").creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+   let mut command=Command::new(worker);command.arg("--translation-worker").env("PYTHONIOENCODING","utf-8").background().stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
    let mut child=app.state::<ManagedProcesses>().spawn(&mut command)?;
    let stdout=BufReader::new(child.stdout.take().ok_or("无法读取翻译进程输出")?);
    *guard=Some(TranslatorProcess{child,stdout});
@@ -84,6 +92,9 @@ async fn toggle_translation(app:tauri::AppHandle) -> Result<bool,String> {
 }
 
 fn app_directory() -> Result<std::path::PathBuf,String> {
+ #[cfg(test)]
+ if let Some(path)=std::env::var_os("REALTIME_SPEECH_TEST_ROOT"){return Ok(path.into())}
+
  std::env::current_exe().map_err(|e|e.to_string())?.parent().map(|p|p.to_path_buf()).ok_or("无法定位程序目录".into())
 }
 #[tauri::command]
@@ -115,15 +126,15 @@ fn set_close_behavior(app:tauri::AppHandle,behavior:String)->Result<(),String>{d
 
 fn worker_paths(model_name: &str) -> Result<(std::path::PathBuf,std::path::PathBuf),String> {
  if !["tiny", "small", "large-v3-turbo"].contains(&model_name) {return Err("不支持的模型".into());}
- let dir=std::env::current_exe().map_err(|e|e.to_string())?.parent().ok_or("无法定位程序目录")?.to_path_buf();
- let worker=dir.join("worker").join("whisper-worker.exe"); let model=dir.join("models").join(format!("faster-whisper-{model_name}"));
+ let dir=app_directory()?;
+ let worker=dir.join("worker").join(platform::worker_name()); let model=dir.join("models").join(format!("faster-whisper-{model_name}"));
  if !worker.is_file() || !model.join("model.bin").is_file() {return Err("未找到本地识别组件或模型，请保持便携版文件夹完整".into());} Ok((worker,model))
 }
 #[tauri::command]
 async fn list_sources(app:tauri::AppHandle) -> Result<serde_json::Value,String> {
  tauri::async_runtime::spawn_blocking(move || {
   let (worker,_)=worker_paths("tiny")?;
-  let mut command=Command::new(worker);command.arg("--list-devices").env("PYTHONIOENCODING","utf-8").creation_flags(0x08000000).stdout(Stdio::piped()).stderr(Stdio::piped());
+  let mut command=Command::new(worker);command.arg("--list-devices").env("PYTHONIOENCODING","utf-8").background().stdout(Stdio::piped()).stderr(Stdio::piped());
   let o=app.state::<ManagedProcesses>().spawn(&mut command)?.wait_with_output().map_err(|e|e.to_string())?;
   let v:serde_json::Value=serde_json::from_slice(&o.stdout).map_err(|e|format!("无法读取设备列表: {e}"))?;
   if !o.status.success(){return Err(v["message"].as_str().unwrap_or("获取音频设备失败").into())} Ok(v)
@@ -160,7 +171,7 @@ fn start(app:tauri::AppHandle, state:State<Worker>,warm:State<WarmWorker>,source
   *state.1.lock().map_err(|e|e.to_string())?=Some(meta);*guard=Some(prepared.child);return Ok(());
  }
  drop(warmed);
- let mut command=Command::new(worker);command.args([sources_json,if translate {"translate".to_string()} else {"transcribe".to_string()},language,script,context,device,precision,beam.to_string(),interval.to_string(),recording_dir,if record {"1".into()}else{"0".into()}]).env("WHISPER_MODEL",model).env("PYTHONIOENCODING","utf-8").env("HF_HUB_OFFLINE","1").env("TRANSFORMERS_OFFLINE","1").creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+ let mut command=Command::new(worker);command.args([sources_json,if translate {"translate".to_string()} else {"transcribe".to_string()},language,script,context,device,precision,beam.to_string(),interval.to_string(),recording_dir,if record {"1".into()}else{"0".into()}]).env("WHISPER_MODEL",model).env("PYTHONIOENCODING","utf-8").env("HF_HUB_OFFLINE","1").env("TRANSFORMERS_OFFLINE","1").background().stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
  let mut child=app.state::<ManagedProcesses>().spawn(&mut command)?;
  let stderr=child.stderr.take();
  if let Some(stderr)=stderr {let diagnostic_app=app.clone(); std::thread::spawn(move || {for (index,line) in BufReader::new(stderr).lines().enumerate() {match line {Ok(line)=>{if index<100 {let text:String=line.chars().take(1000).collect();let _=diagnostic_app.emit("worker-diagnostic",text);}},Err(_)=>break}}});}
@@ -194,7 +205,7 @@ fn set_audio_sources(state:State<Worker>,sources:Vec<serde_json::Value>) -> Resu
 #[tauri::command]
 fn open_recordings(record_root:String) -> Result<(),String> {
  let path=if record_root.is_empty(){app_directory()?.join("exports").join("recordings")}else{let p=std::path::PathBuf::from(record_root);if !p.is_absolute(){return Err("录音目录无效".into());}p};std::fs::create_dir_all(&path).map_err(|e|e.to_string())?;
- Command::new("explorer.exe").arg(path).spawn().map_err(|e|e.to_string())?;Ok(())
+ platform::open_folder(&path)
 }
 #[tauri::command]
 fn set_recording(state:State<Worker>,enabled:bool) -> Result<(),String> {
@@ -278,14 +289,28 @@ async fn save_export(content:String,format:String,kind:Option<String>) -> Result
  }).await.map_err(|e|e.to_string())?
 }
 #[tauri::command]
-async fn copy_text(text:String) -> Result<(),String> {
- tauri::async_runtime::spawn_blocking(move || {
-  let mut p=Command::new("clip.exe").creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e|e.to_string())?;
-  let mut bytes=vec![0xff,0xfe]; for word in text.encode_utf16(){bytes.extend_from_slice(&word.to_le_bytes());}
-  p.stdin.take().ok_or("无法打开剪贴板")?.write_all(&bytes).map_err(|e|e.to_string())?;
-  if p.wait().map_err(|e|e.to_string())?.success(){Ok(())}else{Err("复制失败，请重试".into())}
- }).await.map_err(|e|e.to_string())?
+async fn copy_text(app:tauri::AppHandle,text:String) -> Result<(),String> {
+ #[cfg(windows)]
+ {
+  let _=app;
+  tauri::async_runtime::spawn_blocking(move || {
+   let mut p=Command::new("clip.exe").background().stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e|e.to_string())?;
+   let mut bytes=vec![0xff,0xfe];for word in text.encode_utf16(){bytes.extend_from_slice(&word.to_le_bytes());}
+   p.stdin.take().ok_or("无法打开剪贴板")?.write_all(&bytes).map_err(|e|e.to_string())?;
+   if p.wait().map_err(|e|e.to_string())?.success(){Ok(())}else{Err("复制失败，请重试".into())}
+  }).await.map_err(|e|e.to_string())?
+ }
+ #[cfg(target_os="linux")]
+ {
+  let(tx,rx)=std::sync::mpsc::sync_channel(1);
+  app.run_on_main_thread(move || {
+   let clipboard=gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD);
+   clipboard.set_text(&text);clipboard.store();let _=tx.send(());
+  }).map_err(|e|e.to_string())?;
+  tauri::async_runtime::spawn_blocking(move ||rx.recv_timeout(std::time::Duration::from_secs(5)).map_err(|e|e.to_string())).await.map_err(|e|e.to_string())?
+ }
 }
+
 fn handle_window_event(w:&tauri::Window,e:&tauri::WindowEvent){
    if let tauri::WindowEvent::CloseRequested{api,..}=e {
     if w.label()=="main" {api.prevent_close();if desktop::should_hide(w.app_handle())&&!w.state::<ManagedProcesses>().closing.load(std::sync::atomic::Ordering::SeqCst){if let Err(error)=w.hide(){let _=w.app_handle().emit("tray-error",error.to_string());}}else{begin_shutdown(w.app_handle().clone());}}
@@ -300,7 +325,7 @@ fn handle_window_event(w:&tauri::Window,e:&tauri::WindowEvent){
     else if w.label()=="translation" {let _=w.app_handle().emit("translation-window-closed",());}
    }
   }
-fn main(){
+fn app_builder()->tauri::Builder<tauri::Wry>{
  tauri::Builder::default()
   .plugin(tauri_plugin_single_instance::init(|app,_,_|{
    if app.try_state::<ManagedProcesses>().is_some_and(|state|state.closing.load(std::sync::atomic::Ordering::SeqCst)){return}
@@ -313,12 +338,15 @@ fn main(){
   .manage(TranslatorWorker([Mutex::new(None),Mutex::new(None),Mutex::new(None),Mutex::new(None)]))
   .setup(|app|{desktop::setup(app)?;Ok(())})
   .invoke_handler(tauri::generate_handler![load_settings,save_settings,set_close_behavior,load_model,unload_model,list_sources,start,request_stop,set_recognition_paused,set_audio_sources,set_recording,choose_recording_folder,open_recordings,cleanup,copy_text,toggle_transcript,toggle_history,toggle_translation,set_window_pin,translate_text,save_export])
-  .on_window_event(handle_window_event).run(tauri::generate_context!()).expect("启动失败");
+  .on_window_event(handle_window_event)
+}
+fn main(){app_builder().run(tauri::generate_context!()).expect("启动失败");
 }
 
 #[cfg(test)]
 mod tests {
  use super::{kill_active,write_export_file,Worker};
+ use crate::platform::BackgroundCommand;
  #[test]
  fn exports_unicode_with_correct_encoding() {
   let path=std::env::temp_dir().join(format!("speech-export-test-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
@@ -330,7 +358,7 @@ mod tests {
  }
  #[test]
  fn shutdown_waits_for_recording_worker_to_finish() {
-  use std::{io::BufRead,os::windows::process::CommandExt,process::{Command,Stdio},sync::Mutex,time::{Duration,SystemTime,UNIX_EPOCH}};
+  use std::{io::BufRead,process::{Command,Stdio},sync::Mutex,time::{Duration,SystemTime,UNIX_EPOCH}};
   const ENV_KEY:&str="REALTIME_SPEECH_SHUTDOWN_TEST";
   if let Some(path)=std::env::var_os(ENV_KEY){
    let line=std::io::stdin().lock().lines().next().unwrap().unwrap();
@@ -338,14 +366,15 @@ mod tests {
    return
   }
   let path=std::env::temp_dir().join(format!("speech-close-test-{}-{}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
-  let child=Command::new(std::env::current_exe().unwrap()).args(["--exact","tests::shutdown_waits_for_recording_worker_to_finish","--nocapture"]).env(ENV_KEY,&path).creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+  let child=Command::new(std::env::current_exe().unwrap()).args(["--exact","tests::shutdown_waits_for_recording_worker_to_finish","--nocapture"]).env(ENV_KEY,&path).background().stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
   let worker=Worker(Mutex::new(Some(child)),Mutex::new(None));kill_active(&worker);
   assert_eq!(std::fs::read(&path).unwrap(),b"flushed");assert!(worker.0.lock().unwrap().is_none());
   std::fs::remove_file(path).unwrap();
  }
  #[test]
+ #[cfg(windows)]
  fn duplicate_launch_is_forwarded_without_a_second_app() {
-  use std::{os::windows::process::CommandExt,process::{Child,Command,Stdio},time::{Duration,Instant,SystemTime,UNIX_EPOCH}};
+  use std::{process::{Child,Command,Stdio},time::{Duration,Instant,SystemTime,UNIX_EPOCH}};
   const DIR_KEY:&str="REALTIME_SPEECH_INSTANCE_TEST_DIR";
   if let Some(dir)=std::env::var_os(DIR_KEY){
    let dir=std::path::PathBuf::from(dir);let ready=dir.join("ready");let activated=dir.join("activated");
@@ -358,7 +387,7 @@ mod tests {
   let stamp=SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
   let dir=std::env::temp_dir().join(format!("speech-instance-test-{}-{stamp}",std::process::id()));std::fs::create_dir(&dir).unwrap();
   let id=format!("app.realtimespeech.test.instance{}x{stamp}",std::process::id());
-  let spawn=||Command::new(std::env::current_exe().unwrap()).args(["--exact","tests::duplicate_launch_is_forwarded_without_a_second_app","--nocapture"]).env(DIR_KEY,&dir).env("REALTIME_SPEECH_INSTANCE_TEST_ID",&id).creation_flags(0x08000000).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+  let spawn=||Command::new(std::env::current_exe().unwrap()).args(["--exact","tests::duplicate_launch_is_forwarded_without_a_second_app","--nocapture"]).env(DIR_KEY,&dir).env("REALTIME_SPEECH_INSTANCE_TEST_ID",&id).background().stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
   let wait_exit=|child:&mut Child|{let deadline=Instant::now()+Duration::from_secs(15);while Instant::now()<deadline{if let Some(status)=child.try_wait().unwrap(){return status.success()}std::thread::sleep(Duration::from_millis(40));}let _=child.kill();let _=child.wait();false};
   let wait_ready=|child:&mut Child|{let deadline=Instant::now()+Duration::from_secs(15);while Instant::now()<deadline{if dir.join("ready").is_file(){return true}if child.try_wait().unwrap().is_some(){return false}std::thread::sleep(Duration::from_millis(40));}false};
   let mut first=spawn();
@@ -372,3 +401,7 @@ mod tests {
   std::fs::remove_file(dir.join("ready")).unwrap();std::fs::remove_file(dir.join("activated")).unwrap();std::fs::remove_dir(dir).unwrap();
  }
 }
+
+#[cfg(all(test,target_os="linux"))]
+#[path="linux_ui_test.rs"]
+mod linux_ui_test;

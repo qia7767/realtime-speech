@@ -1,6 +1,6 @@
 # Realtime Speech
 
-本地实时语音识别与翻译。基于 Tauri 2、faster-whisper 和 CTranslate2，当前提供 Windows x64 便携版。
+本地实时语音识别与翻译。基于 Tauri 2、faster-whisper 和 CTranslate2，提供 Windows x64 便携版和 Arch Linux x86_64 便携测试版。
 
 Offline real-time speech recognition and translation with local models. Windows x64 portable release.
 
@@ -86,7 +86,7 @@ python -m venv .venv
 
 `models` 为模型原始目录。测试版使用 `stage-test-models.py` 创建 NTFS 硬链接，不重复占用模型空间；共享模型视为只读。ZIP 发布包写入完整文件内容，解压后可独立迁移。
 
-目前 Linux 版本尚未提供，仓库名不限定平台，后续可继续扩展。
+Linux 便携版的启动方式、构建方法及已验证范围见 [Linux 说明](docs/LINUX.md)。当前在 Arch Linux x86_64 上验证，尚未验证其他发行版；使用 `RealtimeSpeech.sh` 启动。
 
 ## 致谢与许可
 

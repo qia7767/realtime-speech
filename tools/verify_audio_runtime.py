@@ -12,10 +12,10 @@ import av
 
 def verify():
     directory = Path(av.__file__).resolve().parent.parent / 'av.libs'
-    candidates = list(directory.glob('avcodec*.dll'))
+    candidates = list(directory.glob('avcodec*.dll')) + list(directory.glob('libavcodec*.so*'))
     if not candidates:
-        raise RuntimeError('No bundled FFmpeg avcodec DLL found; build the LGPL PyAV wheel first')
-    forbidden = [p.name for p in directory.glob('*.dll') if any(x in p.name.lower() for x in ('x264', 'x265'))]
+        raise RuntimeError('No bundled FFmpeg avcodec library found; build the LGPL PyAV wheel first')
+    forbidden = [p.name for p in directory.iterdir() if any(x in p.name.lower() for x in ('x264', 'x265'))]
     library = ctypes.CDLL(str(candidates[0]))
     library.avcodec_license.restype = ctypes.c_char_p
     library.avcodec_configuration.restype = ctypes.c_char_p

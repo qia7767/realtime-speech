@@ -8,8 +8,31 @@ import queue
 import sys
 import threading
 import time
+import traceback
 import wave
 from pathlib import Path
+if getattr(sys, 'frozen', False):
+    # Dispatch resource-tracker / spawn helpers before reading recognition arguments.
+    from multiprocessing import freeze_support
+    freeze_support()
+
+# Linux: EOF on an inherited pipe tracks the desktop process, even on SIGKILL.
+def watch_parent():
+    value = os.environ.pop('REALTIME_SPEECH_PARENT_FD', None)
+    if sys.platform != 'linux' or value is None:
+        return
+    fd = int(value)
+    os.set_inheritable(fd, False)
+    def wait():
+        try:
+            while os.read(fd, 1):
+                pass
+        finally:
+            os._exit(1)
+    threading.Thread(target=wait, daemon=True, name='desktop-lifetime').start()
+
+watch_parent()
+
 import ctranslate2
 
 import numpy as np
@@ -22,6 +45,11 @@ sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8")
 _dll_handles = []
 def configure_cuda():
+    if sys.platform != 'win32':
+        try:
+            return ctranslate2.get_cuda_device_count() > 0
+        except (OSError, RuntimeError):
+            return False
     root = Path(getattr(sys, '_MEIPASS', Path(sys.executable).parent.parent / 'Lib' / 'site-packages'))
     for name in ('cublas', 'cudnn'):
         path = root / 'nvidia' / name / 'bin'
@@ -68,7 +96,8 @@ def validate_sources(selected):
 
 def sources():
     devices = [{'kind': 'microphone', 'id': d.id, 'name': d.name} for d in sc.all_microphones()]
-    devices += [{'kind': 'loopback', 'id': d.id, 'name': d.name} for d in sc.all_speakers()]
+    loopbacks = [d for d in sc.all_microphones(include_loopback=True) if d.isloopback] if sys.platform == 'linux' else sc.all_speakers()
+    devices += [{'kind': 'loopback', 'id': d.id, 'name': d.name} for d in loopbacks]
     return devices
 
 if '--translation-worker' in sys.argv:
@@ -164,6 +193,7 @@ def run_session(args):
         model = preloaded_model or WhisperModel(os.environ['WHISPER_MODEL'], device=device, compute_type=precision, local_files_only=True)
         emit({'type': 'ready'})
     except Exception as e:
+        traceback.print_exc(file=sys.stderr)
         emit({'type': 'error', 'message': str(e)})
         emit({'type': 'finished'})
         return
@@ -182,7 +212,7 @@ def run_session(args):
         kind, device_id, source_name = source["kind"], source["id"], source["name"]
         pending = preview_pending[source_index]
         # WASAPI's COM initialization is per-thread.
-        result = ctypes.windll.ole32.CoInitializeEx(None, 0)
+        result = ctypes.windll.ole32.CoInitializeEx(None, 0) if sys.platform == 'win32' else None
         com_owned = result in (0, 1)
         wav = None
         recording_path = None
@@ -348,6 +378,7 @@ def run_session(args):
                     if mode == 'preview':
                         preview_pending[source_index].clear()
         except Exception as e:
+            traceback.print_exc(file=sys.stderr)
             emit({'type': 'error', 'message': str(e)})
             stop.set()
         finally:
