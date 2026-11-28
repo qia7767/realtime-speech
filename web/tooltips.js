@@ -1,0 +1,55 @@
+(function(){
+ const tips={
+  'refresh':['重新扫描麦克风和系统播放设备；识别期间请先停止。','Rescan microphones and playback devices after stopping recognition.','認識を停止してからマイクと再生デバイスを再検索します。'],
+  'source':['选择一到八路音频；识别过程中可以增减已列出的来源。','Select one to eight sources; listed sources can be changed while recognition runs.','音声入力を1～8個選択します。認識中も表示済みの入力を変更できます。'],
+  'language-trigger':['选择主要语音语言；自动检测可能增加延迟。','Choose the spoken language; auto-detection may add latency.','音声の言語を選択します。自動検出は遅延が増える場合があります。'],
+  'start':['开始或停止语音识别。','Start or stop speech recognition.','音声認識を開始または停止します。'],
+  'pause':['暂停或继续识别；录音暂停后继续写入同一文件。','Pause or resume recognition; recording resumes in the same file.','認識を一時停止または再開します。録音は同じファイルに再開します。'],
+  'model-load':['提前加载识别模型；再次点击可卸载。','Load the recognition model in advance; click again to unload it.','認識モデルを事前に読み込み、再度クリックすると解除します。'],
+  'copy':['复制本次识别的全部原文。','Copy all transcripts from this session.','今回の認識原文をすべてコピーします。'],
+  'clear':['确认后清空当前识别结果及译文。','Clear current transcripts and translations after confirmation.','確認後、現在の認識結果と訳文を消去します。'],
+  'history':['查看、选择和导出识别记录与录音。','Review and export selected records and recordings.','認識履歴や録音を確認・選択して出力します。'],
+  'toggle-main-text':['显示或隐藏主窗口的识别结果。','Show or hide transcripts in the main window.','メイン画面の認識結果を表示または非表示にします。'],
+  'time-mode':['选择日期时间、时间或从识别开始计算的时长。','Choose date and time, time only, or elapsed recognition time.','日時、時刻、または認識開始からの経過時間を選択します。'],
+  'record':['启用录音后，识别运行期间分别保存各音频来源。','Arm recording; each source is saved while recognition is running.','録音を有効にすると認識中の各音声入力を保存します。'],
+  'auto':['自动复制最新完成的识别原文。','Automatically copy the latest completed transcript.','最新の確定した認識結果を自動コピーします。'],
+  'model':['选择本地识别模型；较大模型通常更准确但更慢。','Choose a local recognition model; larger models are usually more accurate but slower.','ローカル認識モデルを選択します。大きいモデルは通常、精度が高く処理が遅くなります。'],
+  'device':['选择 CPU 或可用的 NVIDIA 显卡进行识别。','Choose the CPU or an available NVIDIA GPU for recognition.','認識に CPU または利用可能な NVIDIA GPU を選択します。'],
+  'precision':['选择计算精度；可用选项取决于计算设备。','Choose compute precision; options depend on the device.','計算精度を選択します。選択肢はデバイスによって異なります。'],
+  'beam':['调整识别精度与速度的平衡。','Balance recognition accuracy and speed.','認識精度と速度のバランスを調整します。'],
+  'interval':['填写 0.5 至 20 秒，最多一位小数；音频以 0.5 秒为帧，实际更新还受计算速度影响。','Enter 0.5–20 seconds with up to one decimal. Audio is captured in 0.5-second frames; processing speed also affects updates.','0.5～20秒を小数第1位まで入力します。音声は0.5秒単位で取得され、更新速度は処理性能にも左右されます。'],
+  'context':['填写与语音相关的名称或专业词，最多 500 字。','Enter relevant names or terminology, up to 500 characters.','関連する名前や専門用語を最大500文字で入力します。'],
+  'context-preset':['选择以前保存的上下文提示词。','Choose a previously saved context hint.','保存済みのコンテキストヒントを選択します。'],
+  'open-context-editor':['在独立编辑器中输入和预览上下文提示。','Edit and preview context hints in a larger editor.','大きなエディターでヒントを入力・プレビューします。'],
+  'save-preset':['保存当前提示词供以后使用。','Save the current hint for later use.','現在のヒントを保存します。'],
+  'delete-preset':['删除当前选中的已保存提示词。','Delete the selected saved hint.','選択した保存済みヒントを削除します。'],
+  'ui-language':['切换程序界面语言，不改变语音语言。','Change the interface language without changing the spoken language.','音声の言語を変えずに表示言語を切り替えます。'],
+  'open-log':['查看本次运行的状态与错误日志。','View status and error messages from this session.','今回の状態とエラーログを表示します。'],
+  'copy-log':['复制当前运行日志。','Copy the current activity log.','現在のログをコピーします。'],
+  'clear-log':['确认后清空本次运行日志。','Clear the current activity log after confirmation.','確認後、今回のログを消去します。'],
+  'close-behavior':['选择关闭主窗口时退出，或隐藏到托盘继续识别、翻译和录音。可通过托盘恢复窗口或退出。','Choose whether closing the main window exits or hides it in the system tray while recognition, translation and recording continue. Use the tray to restore or exit.','メイン画面を閉じた際に終了するか、認識・翻訳・録音を続けてトレイに隠すかを選択します。トレイから画面を戻すか終了できます。'],
+  'keep-model':['停止识别后保留手动预加载的模型，加快下次启动。','Keep the manually preloaded model after stopping for faster restart.','停止後も事前読み込みモデルを保持し、次回の開始を速くします。'],
+  'record-root':['显示录音保存目录；为空时使用程序目录下的默认位置。','Recording folder; empty means the default location beside the application.','録音先です。空欄の場合はプログラムフォルダーの既定位置を使います。'],
+  'choose-record-root':['选择录音文件保存的文件夹。','Choose the folder for recorded audio.','録音ファイルの保存先を選択します。'],
+  'reset-record-root':['恢复程序目录下的默认录音文件夹。','Restore the default recording folder beside the application.','プログラムフォルダー内の既定の録音先に戻します。'],
+  'translation-parallelism':['自动模式根据排队量和 CPU 核心数调整并发；手动可选 1 至 4 个进程。更多进程会占用更多内存和 CPU。','Auto adjusts concurrency to the queue and CPU cores; manual mode allows 1–4 processes. More processes use more CPU and memory.','自動は待ち行列と CPU コア数に応じて並列数を調整します。手動では1～4プロセスを選択でき、増やすと CPU とメモリの使用量が増えます。'],
+  'format':['选择 TXT 或结构化 JSON 导出格式。','Choose TXT or structured JSON export.','TXT または構造化 JSON 形式を選択します。'],
+  'previews':['导出时同时包含尚未确认的实时预览。','Include unconfirmed live previews in the export.','未確定のプレビューも出力に含めます。'],
+  'bilingual':['切换原文和译文的显示或导出。','Show or export translations alongside the transcript.','原文と訳文の表示または出力を切り替えます。'],
+  'select-all':['选择或取消选择全部可导出记录。','Select or deselect all available records.','出力可能な履歴をすべて選択または解除します。'],
+  'export':['导出当前勾选的记录。','Export the selected records.','選択した履歴を出力します。'],
+  'open-recordings':['打开录音文件夹。','Open the recordings folder.','録音フォルダーを開きます。'],
+  'translation-source-trigger':['设置翻译源语言；需要与主窗口语音语言一致。','Choose the source language; it must match the spoken language.','翻訳元の言語を選択します。音声言語と一致させてください。'],
+  'translation-target-trigger':['选择译文的目标语言。','Choose the translation target language.','翻訳先の言語を選択します。'],
+  'toggle':['开启或停止实时翻译。','Start or stop live translation.','リアルタイム翻訳を開始または停止します。'],
+  'toggle-translations':['显示或隐藏当前译文。','Show or hide translations.','現在の訳文を表示または非表示にします。'],
+  'copy-translations':['复制全部译文。','Copy all translations.','訳文をすべてコピーします。'],
+  'clear-translations':['确认后清空译文，保留识别原文。','Clear translations after confirmation while keeping transcripts.','確認後、認識原文を残して訳文を消去します。'],
+  'export-translations':['将译文保存为文本文件。','Save translations as a text file.','訳文をテキストファイルとして保存します。']
+ };
+ tips['ui-language-trigger']=tips['ui-language'];
+ const scaleIds=['text-scale','text-scale-number','text-scale-popout','text-scale-popout-number','text-scale-translation','text-scale-translation-number','text-scale-history','text-scale-history-number'];
+ for(const id of scaleIds)tips[id]=['调整对应窗口的文字大小，范围为 70% 至 200%。','Adjust the corresponding window text size from 70% to 200%.','該当ウィンドウの文字サイズを70～200%で調整します。'];
+ function refresh(){const lang=window.i18n?.get?.()||'zh-CN';for(const [id,text] of Object.entries(tips)){const el=document.getElementById(id);if(!el)continue;let value=lang==='en'?text[1]:lang==='ja'?text[2]:text[0];if(lang==='zh-TW')value=Array.from(value,c=>window.traditionalMap?.[c]||c).join('');el.setAttribute('title',value);if(el.type==='checkbox')el.closest?.('label')?.setAttribute('title',value)}}
+ window.addEventListener('ui-language-changed',refresh);refresh();
+})();

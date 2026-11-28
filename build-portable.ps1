@@ -4,7 +4,9 @@ Set-Location $PSScriptRoot
 $python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 if (!(Test-Path $python)) { throw '请先创建 .venv 并安装 requirements.txt' }
 if (!(Test-Path 'models\faster-whisper-tiny\model.bin')) { throw '请将 faster-whisper-tiny 模型放入 models 目录' }
-& $python -m PyInstaller --noconfirm --onedir --name whisper-worker --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --collect-all onnxruntime --collect-all tokenizers --collect-all soundcard --collect-all opencc --collect-all sentencepiece whisper_worker.py
+& $python tools/verify_audio_runtime.py
+if ($LASTEXITCODE -ne 0) { throw '请先按发布文档准备 LGPL 音频运行库' }
+& $python -m PyInstaller --noconfirm --noupx --onedir --name whisper-worker --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --collect-all onnxruntime --collect-all tokenizers --collect-all soundcard --collect-all opencc --collect-all sentencepiece whisper_worker.py
 if ($LASTEXITCODE -ne 0) { throw '识别组件打包失败' }
 npm run build
 if ($LASTEXITCODE -ne 0) { throw '桌面程序编译失败' }

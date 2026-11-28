@@ -1,0 +1,10 @@
+(function(){
+ const dialog=document.querySelector('#context-editor-dialog'),original=document.querySelector('#context'),input=document.querySelector('#context-editor-input'),preview=document.querySelector('#context-preview'),count=document.querySelector('#context-editor-count');
+ function inline(parent,text){const pattern=/(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/g;let last=0,match;while((match=pattern.exec(text))){parent.append(document.createTextNode(text.slice(last,match.index)));const token=match[0],tag=token.startsWith('**')?'strong':token.startsWith('`')?'code':'em',node=document.createElement(tag);node.textContent=token.slice(tag==='strong'?2:1,tag==='strong'?-2:-1);parent.append(node);last=pattern.lastIndex}parent.append(document.createTextNode(text.slice(last)))}
+ function render(){preview.replaceChildren();count.textContent=`${input.value.length} / 500`;let list=null;for(const line of input.value.split(/\r?\n/)){const bullet=line.match(/^\s*[-*+]\s+(.+)$/),heading=line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);if(bullet){if(!list){list=document.createElement('ul');preview.append(list)}const item=document.createElement('li');inline(item,bullet[1]);list.append(item);continue}list=null;const el=document.createElement(heading?'h'+heading[1].length:'p');inline(el,heading?heading[2]:line);preview.append(el)}}
+ function plain(text){return text.replace(/^\s{0,3}#{1,6}\s+/gm,'').replace(/^\s*[-*+]\s+/gm,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/\*([^*]+)\*/g,'$1')}
+ document.querySelector('#open-context-editor').onclick=()=>{input.value=original.value;render();dialog.showModal();input.focus()};
+ document.querySelector('#context-editor-cancel').onclick=()=>dialog.close();
+ document.querySelector('#context-editor-apply').onclick=()=>{original.value=input.value;original.dispatchEvent(new Event('input',{bubbles:true}));dialog.close()};
+ input.addEventListener('input',render);window.contextEditor={plain};
+})();

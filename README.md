@@ -1,49 +1,97 @@
-# 实时语音识别（Windows 本地便携版）
+# Realtime Speech
 
-可同时勾选最多 8 个麦克风或系统播放设备，选择语音语言，点击「开始识别」；运行后按钮会变为红色“停止识别”。各来源分别采集和标记，使用同一个模型依次识别；同时说话或设备较多时可能增加延迟。麦克风收录到扬声器声音时可能出现重复结果。灰色文字是滚动预览，可能变化；点击预览可复制当前预览原文，停顿后形成正式行。点击正式行复制原文，选中部分文字可用 Ctrl+C 复制选区。可启用自动复制最新正式行；点击“翻译”打开独立窗口，可开启中文→英文或英文→中文实时翻译，译文可点击复制或选中文字复制。时间显示可选择“日期与时间”、“时间”或从每次识别开始的“识别时长”。点击“小窗”可打开独立置顶文字窗口，再点击一次或关闭窗口可收起；两个窗口同步显示识别结果；打开小窗时主窗口文本区自动收起，可用“显示文本”随时展开。小窗的“双语显示”可控制是否显示译文；开启双语前需在翻译窗口开启翻译，图钉可切换置顶。
+本地实时语音识别与翻译。基于 Tauri 2、faster-whisper 和 CTranslate2，当前提供 Windows x64 便携版。
 
-「高级设置」中可选择 small（准确优先）或 tiny（速度优先），并调整 CPU / NVIDIA 显卡、计算精度、识别精度及预览频率。显卡加速需要 NVIDIA 驱动和兼容 CUDA 12 / cuDNN 9 运行库；缺少依赖时选项会禁用。每个模型在当前会话中保留自己的设置。语音语言提供中文简体与繁体选项。上下文提示适合填写专业词和同音词，例如「网吧、开店、投资」，可提升概率但不能确保正确。
+Offline real-time speech recognition and translation with local models. Windows x64 portable release.
 
-整个文件夹需一起复制，`worker` 为运行时，`models` 包含 tiny、small 识别模型和中英双向翻译模型。计算在本机完成，不需要连接 Arch、安装 Python 或下载模型。目标电脑需要 Windows x64、WebView2 Runtime、音频设备及必要的麦克风权限。small 模型更慢；实时预览和翻译可能有延迟，准确率受模型、噪声及语音影响，结果请核对。
+![主界面](docs/screenshots/main.png)
 
-## 记录与导出
+## 下载与解压
 
-识别结果默认仅暂存在程序运行时的内存里，不自动写入日志文件；关闭程序或点击“清空”后会丢失。点击“导出”可查看当前完整记录，选择导出为 TXT 或 JSON，并指定保存位置。每条记录默认选中，可逐条取消、使用全选，再导出所选记录。关闭“双语显示 / 导出”后，TXT 和 JSON 只包含原文。正式文本、时间、音频来源和已有译文都会导出；可勾选包含尚未完成的实时预览。JSON 包含日期时间、相对计时和当前显示时间；TXT 使用主窗口当前选择的时间格式。
+前往 [Releases](https://github.com/qia7767/realtime-speech/releases/latest)。首次使用选择一个程序 ZIP，再下载通用模型和所需的 turbo 模型，**全部解压到同一位置**，合并其中的 `RealtimeSpeech` 文件夹：
 
-## 运行提示与日志
+| 附件 | 内容 | 是否需要 |
+| --- | --- | --- |
+| `RealtimeSpeech-v0.1.0-windows-x64-cpu.zip` | 轻量程序与运行时，不附带 NVIDIA 显卡库 | 程序包二选一，CPU 用户推荐 |
+| `RealtimeSpeech-v0.1.0-windows-x64.zip` | 程序、运行时及 NVIDIA 显卡库 | 需要自带 GPU 依赖时选它 |
+| `RealtimeSpeech-models-core-v1.zip` | tiny、small，以及中英日翻译模型 | 必需 |
+| `RealtimeSpeech-model-large-v3-turbo-v1.zip` | large-v3-turbo 识别模型 | 粤语必需；其他语言按需 |
 
-开始、停止、复制和错误等状态在窗口右下角短暂显示。点击“运行日志”可查看、复制或清空本次运行的操作记录；它与“导出”窗口中的识别文本分开，不会主动记录识别文本；日志可能包含设备名称及错误信息。运行日志只保存在内存中，关闭程序后不会保留。
+下载一个程序包和两个模型包，可获得包含本版本全部模型的便携版。无需同时下载两种程序包。每个文件都是独立 ZIP，可用 Windows 文件资源管理器解压，不需要分卷解压工具。
 
-## 开发与重建
+```text
+RealtimeSpeech/
+├── realtime-speech.exe
+├── worker/
+├── models/
+│   ├── faster-whisper-tiny/
+│   ├── faster-whisper-small/
+│   ├── faster-whisper-large-v3-turbo/
+│   └── opus-mt-*/
+├── LICENSE
+└── licenses/
+```
 
-需要 Node、Rust/Tauri 2 和 Python 3.12。创建 `.venv` 后运行 `.venv\Scripts\python.exe -m pip install -r requirements.txt`、`npm install`，把 faster-whisper 格式的 tiny 和 small 模型分别放到 `models/faster-whisper-tiny`、`models/faster-whisper-small`，再运行 `build-portable.ps1`。生成文件在 `dist/portable`。
+运行 `realtime-speech.exe`。无需安装 Python，识别和翻译不连接服务器。Windows 需要 WebView2 Runtime、可用音频设备及相应麦克风权限；GPU 加速需要兼容的 NVIDIA 显卡与驱动。GPU 完整版的 NVIDIA 运行库按其自身许可提供；轻量版可直接使用 CPU，也可使用电脑上自行安装的兼容运行库。
 
-软件使用 faster-whisper、CTranslate2、OpenCC 和 SoundCard。与 SILK 转换器独立，尚未上传 GitHub。
+Release 提供 `SHA256SUMS.txt`，可用 `Get-FileHash 文件名 -Algorithm SHA256` 校验下载内容。GitHub 自动生成的 Source code 压缩包仅含源码，不能直接作为便携程序运行。
 
-## 实时翻译
+## 更新与迁移
 
-在主窗口选择与翻译方向相同的语音语言（中文、粤语或英语），点击“翻译”，在独立窗口选择方向并开启。翻译在单独的本地 CPU 进程处理；识别预览也会送去翻译，结果可能随原文变化，运算较慢时会有延迟。关闭翻译窗口不停止翻译；要停止请先点击“关闭翻译”。退出主程序将关闭翻译进程。不同方向的既有译文在窗口中会标明方向。
+后续更新通常只需下载新的**轻量程序包**，覆盖应用程序及 `worker`；保留已有 `models`、`app-config.json`、`exports`，以及 GPU 完整版留下的 `worker/_internal/nvidia`。模型变更时会在发布说明中单独标明。
 
-本项目使用 [OPUS-MT 英译中](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh) 和 [OPUS-MT 中译英](https://huggingface.co/Helsinki-NLP/opus-mt-zh-en) 模型的 [CTranslate2 英译中转换版](https://huggingface.co/Sams200/opus-mt-en-zh)与[中译英转换版](https://huggingface.co/Sams200/opus-mt-zh-en)。模型的使用与再分发须遵循各自模型页面的许可；翻译使用 SentencePiece 和 CTranslate2。
+迁移到其他电脑时复制整个 `RealtimeSpeech` 文件夹。发布包不包含开发者的配置、录音或识别记录。
 
-翻译窗口的图钉可切换置顶；高级设置中显示当前翻译模型和计算设备。译文支持复制全部、清空及导出 TXT；清空译文不会删除识别原文。音频列表用蓝色区分麦克风、绿色区分系统声音。
+## 使用
 
-## 本地测试版模型复用
+- 勾选一个或多个麦克风、系统播放设备，最多 8 路；运行中可增减已列出的来源。
+- 选择语音语言，点击开始识别；可暂停、继续和停止，也可提前加载模型。
+- 灰色文字为滚动预览，停顿后形成正式记录。模型可能误识别或在静音时产生幻觉，请结合音频核对。
+- 点击一行可复制，选词后可 Ctrl+C 或右键复制；可自动复制最新完成的原文。
+- 翻译支持中英、日英双向及中日互译；中日翻译经英语中转。粤语识别使用 large-v3-turbo，粤语翻译复用中文模型，属于试验功能。
+- 翻译正式片段排队处理，默认根据 CPU 和队列自动调整并发，最多 4 个进程；预览仅保留最新内容，积压时会产生延迟。
+- 识别小窗可置顶、切换双语；翻译窗口关闭后翻译继续运行，需要停止时请使用翻译开关。
+- 主窗口顶部的齿轮打开设置，问号打开使用说明。图标按钮可悬停查看名称。
 
-本机 `models` 是共享模型的原始目录。运行 `python share-test-models.py --apply` 会逐文件校验 SHA-256，只把内容相同的 `dist/portable*` 测试版模型替换为 NTFS 硬链接；不同或被占用的文件保留。新测试目录可运行 `python stage-test-models.py dist/portable-v17` 准备共享模型。共享模型文件应视为只读：升级时先写入新文件，再替换原文件，不要直接修改硬链接内容。
+## 录音与导出
 
-`build-portable.ps1` 默认生成复用模型的本机测试目录；添加 `-Standalone` 才生成独立模型副本。正式压缩包中应包含完整模型内容，不能只分发硬链接目标路径。
+开启录音按钮后，仅在识别运行时写入音频；暂停后继续写入同一 WAV。每个来源分别保存。停止识别会完成录音，按钮仍可保持待机。默认保存到 `exports/recordings`，也可在设置中更改。
 
-清空识别记录、译文或运行日志前需要确认。开启翻译后按钮会变为红色，再次点击可关闭。
+识别文本和运行日志只保存在本次运行的内存中，**不会自动保存文本**。关闭程序或清空前，请使用导出窗口选取记录，导出 TXT 或 JSON。可选择包含预览及译文；关闭双语导出时只包含原文。清空操作需确认。
 
-## 粤语、配置与保存位置
+![记录与导出](docs/screenshots/history.png)
 
-“中文（粤语）”使用 large-v3-turbo 模型的粤语语言标记，识别输出转为繁体；选择粤语时会自动切换识别模型。此模型比 small 大，CPU 运行可能有较高延迟。翻译支持粤语与英语方向，但目前复用 OPUS-MT 中文翻译模型，粤语词汇及口语效果属于试验性质，请自行核对。
+## 设置与托盘
 
-程序将语言、模型、计算参数、音频设备选择、时间格式、自动复制、上下文提示和翻译方向保存在程序同目录的 `app-config.json`；不会自动保存识别文本或恢复正在运行的识别和翻译。导出文件对话框默认打开同目录的 `exports`，也可以选择其他位置。迁移时请将整个便携目录一并复制。
+界面支持简体中文、繁体中文、英语和日语。可设置识别语言、模型、CPU / GPU、计算精度、识别精度、自定义预览间隔（0.5–20 秒）、上下文提示和各窗口文字大小。上下文提示上限 500 字，可保存最多 30 条。
 
-## 设置与语言
+配置保存在程序旁的 `app-config.json`。关闭主窗口时默认退出，可在设置中选择隐藏到托盘继续运行。托盘提供主窗口、识别小窗、翻译、记录与导出、设置、帮助和退出入口。重复启动会恢复已有实例。
 
-主界面右上角齿轮中集中管理识别模型、精度、预览间隔、提示词和界面语言；运行日志也在这里。界面语言支持简体中文、繁体中文和英文，并保存在程序配置中。上下文提示可自由输入，最多 500 个字符；可保存最多 30 条自定义提示词。预览间隔可选择 0.5、1、2、3 或 5 秒，实际速度受设备和模型性能影响。
+## 开发
 
-翻译窗口分别选择源语言和目标语言，源语言默认跟随主界面的语音语言；开启翻译时两者必须一致。识别过程中要修改受锁定的识别设置，请先停止识别。
+需要 Node.js、Rust / MSVC、Python 3.12 和 WebView2。安装前端依赖、Python 依赖并准备模型：
+
+```powershell
+npm ci
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**公开发布前需使用 LGPL 音频依赖构建**，参见 [发布与重建](docs/RELEASING.md)。`build-portable.ps1` 会检查音频运行库，然后构建 worker 与桌面程序。
+
+```powershell
+.venv\Scripts\python.exe tools/verify_audio_runtime.py
+.\build-portable.ps1
+```
+
+`models` 为模型原始目录。测试版使用 `stage-test-models.py` 创建 NTFS 硬链接，不重复占用模型空间；共享模型视为只读。ZIP 发布包写入完整文件内容，解压后可独立迁移。
+
+目前 Linux 版本尚未提供，仓库名不限定平台，后续可继续扩展。
+
+## 致谢与许可
+
+本项目自有源码使用 [MIT License](LICENSE)。模型、FFmpeg、NVIDIA 运行库和其他第三方组件保留各自的许可，详见 [第三方说明](THIRD_PARTY_NOTICES.md) 和 [模型来源](MODEL_SOURCES.md)。模型权重未提交到 Git，只通过 Release 分发。
+
+感谢 [OpenAI Whisper](https://github.com/openai/whisper)、[faster-whisper](https://github.com/SYSTRAN/faster-whisper)、[CTranslate2](https://github.com/OpenNMT/CTranslate2)、[OPUS-MT / Helsinki-NLP](https://github.com/Helsinki-NLP/Opus-MT)、[Tauri](https://github.com/tauri-apps/tauri) 及各个模型转换仓库。
+
+Realtime Speech 从此前的 [silk-converter](https://github.com/qia7767/silk-converter) 开发工作中独立出来；两个项目用途和代码仓库独立。

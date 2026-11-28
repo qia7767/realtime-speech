@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const ids=['close-behavior','source','model','device','precision','beam','interval','context','time-mode','translation-parallelism','format','translation-target-trigger'];
+const elements=Object.fromEntries(ids.map(id=>[id,{attrs:{},setAttribute(k,v){this.attrs[k]=v}}]));
+let language='zh-CN',change;
+const document={getElementById:id=>elements[id]||null};
+const window={i18n:{get:()=>language},traditionalMap:{语:'語'},addEventListener:(name,cb)=>{if(name==='ui-language-changed')change=cb}};
+vm.runInNewContext(fs.readFileSync('web/tooltips.js','utf8'),{window,document});
+for(const id of ids)assert(elements[id].attrs.title,`Missing tooltip for ${id}`);
+assert(elements.source.attrs.title.includes('识别'));
+language='en';change();assert(elements.source.attrs.title.includes('sources'));assert(elements['translation-parallelism'].attrs.title.includes('1–4'));
+language='ja';change();assert(elements.model.attrs.title.includes('モデル'));
+for(const file of ['index','transcript','translation','history'])assert(fs.readFileSync(`web/${file}.html`,'utf8').includes('src="tooltips.js"'));
+console.log('Translated hover descriptions cover controls in each window');

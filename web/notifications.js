@@ -2,6 +2,7 @@
  const dock=document.querySelector('#toastDock');
  window.notifyUser=function(message,{level='info',detail='',forward=false,duration=3600}={}){
   if(!dock)return;
+  const dialogs=document.querySelectorAll('dialog:modal');const target=dialogs.length?dialogs[dialogs.length-1]:document.body;if(dock.parentElement!==target)target.append(dock);
   const toast=document.createElement('div');toast.className=`toast ${level}`;toast.setAttribute('role',level==='error'?'alert':'status');
   const close=document.createElement('button');close.className='toast-close';close.type='button';close.setAttribute('aria-label','关闭提示');close.textContent='×';
   const title=document.createElement('div');title.className='toast-title';title.textContent=String(message);toast.append(close,title);

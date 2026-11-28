@@ -1,0 +1,5 @@
+.copy-context-menu{position:fixed;z-index:2147483647;min-width:150px;padding:5px;background:#fff;border:1px solid #d8e1ed;border-radius:9px;box-shadow:0 8px 24px #14213d24;font:14px "Microsoft YaHei",sans-serif;color:#14213d}
+.copy-context-menu[hidden]{display:none}
+.copy-context-menu .copy-context-action{display:flex;align-items:center;justify-content:space-between;gap:28px;width:100%;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.copy-context-menu .copy-context-action:hover,.copy-context-menu .copy-context-action:focus-visible{background:#edf4ff;outline:none}
+.copy-context-shortcut{color:#718096;font-size:12px;white-space:nowrap}

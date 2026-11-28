@@ -1,0 +1,17 @@
+.icon-action{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;padding:7px;border-radius:7px}
+.icon-action svg{width:19px;height:19px;flex:none}
+.icon-action>.button-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toolbar>.icon-action{width:38px;height:38px;padding:8px}
+.icon-action .icon-slash{display:none}
+.icon-action[aria-pressed="true"] .icon-slash{display:block}
+.dialog-close,.modal-close.dialog-close{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:7px;background:transparent;color:#64748b;font:26px/1 Arial,sans-serif;cursor:pointer}
+.dialog-close:hover{background:#fee2e2;color:#b91c1c}
+.dialog-close:active{background:#fecaca;color:#991b1b}
+.dialog-close:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.log-actions{gap:6px;align-items:center}
+.log-actions .icon-action{width:32px;height:32px;padding:7px}
+.context-inline .icon-action{align-self:center}
+.prompt-actions{align-items:center}
+.prompt-actions>.icon-action{padding:7px}
+.confirm-modal>.confirm-form>.confirm-dismiss{position:absolute;top:12px;right:12px;width:28px;height:28px;font-size:24px}
+.confirm-modal .confirm-form>h2{padding-right:24px}

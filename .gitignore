@@ -12,3 +12,4 @@ __pycache__/
 app-config.json
 .app-config-*.tmp
 exports/
+*.log

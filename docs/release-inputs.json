@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip",
+    "file": "ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip",
+    "sha256": "f815bd988d18a84e91f220ef544a9741e7b8db805ec8baf2e881ddf5cd6457b6"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/5e/e3/477fa20578c284abeda08d91b63ee9abaebc93445d8feeb989d3d444bae1/av-17.1.0.tar.gz",
+    "file": "av-17.1.0.tar.gz",
+    "sha256": "7f1e71ff621b66253333926f948e00faae11d855b2442133c65128bca64cdeb3"
+  }
+]

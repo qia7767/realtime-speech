@@ -9,7 +9,7 @@ import uuid
 ROOT = Path(__file__).resolve().parent
 DIST = (ROOT / 'dist').resolve()
 MODEL_ROOT = ROOT / 'models'
-MODELS = ('faster-whisper-tiny', 'faster-whisper-small', 'faster-whisper-large-v3-turbo', 'opus-mt-en-zh', 'opus-mt-zh-en')
+MODELS = ('faster-whisper-tiny', 'faster-whisper-small', 'faster-whisper-large-v3-turbo', 'opus-mt-en-zh', 'opus-mt-zh-en', 'opus-mt-ja-en', 'opus-mt-en-ja')
 
 
 def digest(path):

@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');let focused,changed=0,languageChanged;
+class E{constructor(){this.listeners={};this.attrs={};this.dataset={};this.value='';this.hidden=false;this.disabled=false;this.classList={values:new Set(),add:n=>this.classList.values.add(n),remove:n=>this.classList.values.delete(n)}}addEventListener(n,f){(this.listeners[n]??=[]).push(f)}setAttribute(k,v){this.attrs[k]=v}focus(){focused=this}dispatchEvent(e){for(const f of this.listeners[e.type]||[])f(e)}contains(x){return x===this||x===trigger||x===menu||options.includes(x)}closest(){return {getBoundingClientRect:()=>({bottom:300})}}getBoundingClientRect(){return {bottom:350}}}
+const select=new E(),picker=new E(),trigger=new E(),menu=new E(),flag=new E(),current=new E();select.value='zh-CN';menu.hidden=true;
+const options=[['zh-CN','简体中文','cn'],['zh-TW','繁體中文','hk'],['en','English','us'],['ja','日本語','jp']].map(([value,label,icon])=>{const e=new E();e.dataset={value,label,icon};return e});menu.querySelectorAll=()=>options;
+const els={'ui-language':select,'ui-language-picker':picker,'ui-language-trigger':trigger,'ui-language-menu':menu,'ui-language-flag':flag,'ui-language-current':current};const document={querySelector:s=>els[s.slice(1)],addEventListener(){}};const window={addEventListener:(n,f)=>{if(n==='ui-language-changed')languageChanged=f}};class Event{constructor(type){this.type=type}}
+select.addEventListener('change',()=>changed++);vm.runInNewContext(fs.readFileSync('web/ui-language-picker.js','utf8'),{document,window,Event});
+assert.equal(flag.src,'flags/cn.svg');trigger.dispatchEvent({type:'click'});assert(!menu.hidden);assert(picker.classList.values.has('open-up'));assert.strictEqual(focused,options[0]);
+options[1].dispatchEvent({type:'click'});assert.equal(select.value,'zh-TW');assert.equal(flag.src,'flags/hk.svg');assert(menu.hidden);assert.equal(changed,1);
+select.value='en';window.uiLanguagePicker.sync();assert.equal(flag.src,'flags/us.svg');select.value='ja';languageChanged();assert.equal(flag.src,'flags/jp.svg');
+trigger.dispatchEvent({type:'click'});let prevented=false;options[3].dispatchEvent({type:'keydown',key:'ArrowDown',preventDefault(){prevented=true}});assert(prevented);assert.strictEqual(focused,options[0]);
+options[0].dispatchEvent({type:'keydown',key:'Escape',preventDefault(){}});assert(menu.hidden);assert.strictEqual(focused,trigger);
+console.log('Interface language picker flags, restoration and keyboard navigation OK');
