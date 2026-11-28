@@ -18,6 +18,8 @@ cards, attribution and model licenses are described in [MODEL_SOURCES.md](MODEL_
 - OpenCC reimplementation and SentencePiece: Apache-2.0.
 - Python, NumPy, ONNX Runtime and other Python dependencies retain their own
   license and third-party notices collected in `licenses/python`.
+  The complete Python runtime distribution notice is also supplied as
+  `PYTHON-RUNTIME-LICENSE.txt` beside the downloadable release archives.
 - PyInstaller has an exception allowing distribution of the packaged program
   under its own license; its license text is retained in the notices.
 

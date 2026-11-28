@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import urllib.request
 import av
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'licenses'
@@ -18,6 +19,11 @@ def download(url, destination):
 
 def main():
     OUT.mkdir(exist_ok=True)
+    python_notice = Path(sys.base_prefix) / 'LICENSE.txt'
+    if python_notice.is_file():
+        target = OUT / 'python' / ('Python-' + sys.version.split()[0]) / 'LICENSE.txt'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(python_notice, target)
     inventory = {'python': [], 'rust': []}
     site = ROOT / '.venv' / 'Lib' / 'site-packages'
     for dist in sorted(metadata.distributions(path=[str(site)]), key=lambda d: d.metadata['Name'].lower()):
