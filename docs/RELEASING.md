@@ -1,5 +1,15 @@
 # 发布与重建
 
+## v0.2.0 更新包
+
+Windows 和 Linux 程序单独更新，模型继续链接 v0.1.0 的两个 v1 附件，不重复压缩或上传权重。发布说明中保留模型及构建材料的直接下载链接。
+
+干净 staging 验证后，Windows 使用 `python tools/build_update_release.py --app dist/portable-release-v0.2.0 --version 0.2.0`；在 Linux 构建机使用同一命令并加 `--linux`。Windows 输出 CPU / NVIDIA 两种 ZIP，Linux 输出保留权限与相对链接的 TAR.GZ，均使用 `RealtimeSpeech/` 根目录。
+
+`node tools/render_readme_screenshots.mjs` 从实际前端页面和示例数据生成 README 图片，使用匹配的视口与内容尺寸，并检查画布边界。该命令仅启动隔离的无头 Edge，不控制当前桌面窗口。
+
+以下保留首发构建材料与模型包的复现说明。
+
 首个公开版本：`v0.1.0`，对应本地 UI 测试版 v37；面向 Windows x64。
 发布者在本机完成了图形界面的无头测试、worker 控制测试、模型预加载、
 四个翻译方向测试及合成音频的真实离线转写测试。

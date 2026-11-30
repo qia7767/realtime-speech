@@ -102,6 +102,17 @@ exec "$ROOT/realtime-speech" "$@"
         shutil.copy2(ROOT / name, dest / name)
     shutil.copy2(ROOT / 'docs/LINUX.md', dest / 'LINUX.md')
     shutil.copytree(ROOT / 'licenses', dest / 'licenses', dirs_exist_ok=True)
+    cargo=json.loads(subprocess.check_output(['cargo','metadata','--offline','--locked','--manifest-path',str(ROOT/'src-tauri/Cargo.toml'),'--format-version','1','--filter-platform','x86_64-unknown-linux-gnu'],text=True))
+    reachable={item['id'] for item in cargo['resolve']['nodes']}
+    for package in cargo['packages']:
+        if package['id'] not in reachable or package['name']=='realtime-speech':continue
+        directory=Path(package['manifest_path']).parent
+        notices=[p for p in directory.iterdir() if p.is_file() and p.name.lower().startswith(('license','copying','notice'))]
+        if package.get('license_file'):notices.append(directory/package['license_file'])
+        for notice in notices:
+            if notice.is_file() and notice.resolve().is_relative_to(directory.resolve()):
+                target=dest/'licenses/rust-linux'/(package['name']+'-'+package['version'])/notice.name
+                target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(notice,target)
     for distribution in importlib.metadata.distributions():
         folder = dest / 'licenses/python-linux' / (distribution.metadata['Name'] + '-' + distribution.version)
         for item in distribution.files or ():

@@ -2,22 +2,23 @@
 
 本地实时语音识别与翻译。基于 Tauri 2、faster-whisper 和 CTranslate2，提供 Windows x64 便携版和 Arch Linux x86_64 便携测试版。
 
-Offline real-time speech recognition and translation with local models. Windows x64 portable release.
+Offline real-time speech recognition and translation with local models. Windows x64 portable release and Arch Linux x86_64 portable preview.
 
 ![主界面](docs/screenshots/main.png)
 
 ## 下载与解压
 
-前往 [Releases](https://github.com/qia7767/realtime-speech/releases/latest)。首次使用选择一个程序 ZIP，再下载通用模型和所需的 turbo 模型，**全部解压到同一位置**，合并其中的 `RealtimeSpeech` 文件夹：
+前往 [Releases](https://github.com/qia7767/realtime-speech/releases/latest)。首次使用选择对应平台的程序包，再下载通用模型和所需的 turbo 模型，**全部解压到同一位置**，合并其中的 `RealtimeSpeech` 文件夹：
 
 | 附件 | 内容 | 是否需要 |
 | --- | --- | --- |
-| `RealtimeSpeech-v0.1.0-windows-x64-cpu.zip` | 轻量程序与运行时，不附带 NVIDIA 显卡库 | 程序包二选一，CPU 用户推荐 |
-| `RealtimeSpeech-v0.1.0-windows-x64.zip` | 程序、运行时及 NVIDIA 显卡库 | 需要自带 GPU 依赖时选它 |
-| `RealtimeSpeech-models-core-v1.zip` | tiny、small，以及中英日翻译模型 | 必需 |
-| `RealtimeSpeech-model-large-v3-turbo-v1.zip` | large-v3-turbo 识别模型 | 粤语必需；其他语言按需 |
+| `RealtimeSpeech-v0.2.0-windows-x64-cpu.zip` | 轻量程序与运行时，不附带 NVIDIA 显卡库 | 程序包二选一，CPU 用户推荐 |
+| `RealtimeSpeech-v0.2.0-windows-x64.zip` | 程序、运行时及 NVIDIA 显卡库 | 需要自带 GPU 依赖时选它 |
+| `RealtimeSpeech-v0.2.0-arch-linux-x64.tar.gz` | Arch Linux x86_64 CPU 便携测试版，包含 GTK / WebKit / Python 运行库 | Linux 用户选择 |
+| [RealtimeSpeech-models-core-v1.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-models-core-v1.zip) | tiny、small，以及中英日翻译模型 | 必需 |
+| [RealtimeSpeech-model-large-v3-turbo-v1.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-model-large-v3-turbo-v1.zip) | large-v3-turbo 识别模型 | 粤语必需；其他语言按需 |
 
-下载一个程序包和两个模型包，可获得包含本版本全部模型的便携版。无需同时下载两种程序包。每个文件都是独立 ZIP，可用 Windows 文件资源管理器解压，不需要分卷解压工具。
+下载一个平台的程序包和两个模型包，可获得包含全部模型的便携版。**v0.2.0 继续使用 v0.1.0 的 v1 模型包**，已有模型无需重新下载。Windows 程序为独立 ZIP；Linux 程序为 TAR.GZ，解压后都使用 `RealtimeSpeech` 文件夹。
 
 ```text
 RealtimeSpeech/
@@ -32,15 +33,19 @@ RealtimeSpeech/
 └── licenses/
 ```
 
-运行 `realtime-speech.exe`。无需安装 Python，识别和翻译不连接服务器。Windows 需要 WebView2 Runtime、可用音频设备及相应麦克风权限；GPU 加速需要兼容的 NVIDIA 显卡与驱动。GPU 完整版的 NVIDIA 运行库按其自身许可提供；轻量版可直接使用 CPU，也可使用电脑上自行安装的兼容运行库。
+Windows 运行 `realtime-speech.exe`；Linux 运行 `./RealtimeSpeech.sh`。无需安装 Python，识别和翻译不连接服务器。Windows 需要 WebView2 Runtime、可用音频设备及相应麦克风权限；GPU 加速需要兼容的 NVIDIA 显卡与驱动。GPU 完整版的 NVIDIA 运行库按其自身许可提供；轻量版可直接使用 CPU，也可使用电脑上自行安装的兼容运行库。
+
+Linux 首次使用也需将模型 ZIP 解压到同一位置，合并 `RealtimeSpeech/models`。当前 Linux 版本在 Arch x86_64 上验证，其他发行版及旧版 glibc 尚未验证，详见 [Linux 说明](docs/LINUX.md)。
 
 Release 提供 `SHA256SUMS.txt`，可用 `Get-FileHash 文件名 -Algorithm SHA256` 校验下载内容。GitHub 自动生成的 Source code 压缩包仅含源码，不能直接作为便携程序运行。
 
 ## 更新与迁移
 
-后续更新通常只需下载新的**轻量程序包**，覆盖应用程序及 `worker`；保留已有 `models`、`app-config.json`、`exports`，以及 GPU 完整版留下的 `worker/_internal/nvidia`。模型变更时会在发布说明中单独标明。
+Windows 后续更新通常只需下载新的**轻量程序包**，覆盖应用程序及 `worker`；保留已有 `models`、`app-config.json`、`exports`，以及 GPU 完整版留下的 `worker/_internal/nvidia`。模型变更时会在发布说明中单独标明。
 
-迁移到其他电脑时复制整个 `RealtimeSpeech` 文件夹。发布包不包含开发者的配置、录音或识别记录。
+Linux 更新时覆盖新程序包中的文件，保留 `models`、`app-config.json` 和 `exports`。
+
+迁移到其他同平台电脑时复制整个 `RealtimeSpeech` 文件夹。发布包不包含开发者的配置、录音或识别记录。
 
 ## 使用
 
@@ -59,7 +64,9 @@ Release 提供 `SHA256SUMS.txt`，可用 `Get-FileHash 文件名 -Algorithm SHA2
 
 识别文本和运行日志只保存在本次运行的内存中，**不会自动保存文本**。关闭程序或清空前，请使用导出窗口选取记录，导出 TXT 或 JSON。可选择包含预览及译文；关闭双语导出时只包含原文。清空操作需确认。
 
-![记录与导出](docs/screenshots/history.png)
+![记录与导出：三条双语示例记录，可勾选导出](docs/screenshots/history.png)
+
+截图使用示例文本与示例设备，不包含个人录音或识别记录。
 
 ## 设置与托盘
 
