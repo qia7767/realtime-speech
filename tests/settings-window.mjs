@@ -97,11 +97,11 @@ try{
  assert.equal(await run("control('font').getBoundingClientRect().width"),76);
  assert.equal(await run("child.SpeechPopupStyle.clean({transcript:{toolbarVersion:2,controls:[{id:'font',width:104}]}}).transcript.controls.find(c=>c.id==='font').width"),76);
  assert.equal(await run("child.SpeechPopupStyle.clean({transcript:{toolbarVersion:2,controls:[{id:'font',width:130}]}}).transcript.controls.find(c=>c.id==='font').width"),130);
- await run("(()=>{const select=control('model-select').querySelector('select');select.value='small';select.dispatchEvent(new pop.Event('change'))})()");await until("document.querySelector('#model').value==='small'");
+ await run("control('model-select').querySelector('.speech-select-trigger').click();control('model-select').querySelector('[role=option][data-value=small]').click()");await until("document.querySelector('#model').value==='small'");
  await run("control('model-load').click()");await until("control('model-load').classList.contains('is-loaded')");assert.equal(await run("top.calls.filter(c=>c.name==='load_model').length"),1);
  await run("control('record-audio').click();control('auto-copy').click()");await until("control('record-audio').getAttribute('aria-pressed')==='true'&&control('auto-copy').getAttribute('aria-pressed')==='true'");
  assert(!await run("top.calls.some(c=>c.name==='set_recording')"));await run("control('capture-toggle').click()");await until("control('capture-toggle').classList.contains('is-running')&&control('record-audio').classList.contains('is-recording')");assert(await run("control('model-select').querySelector('select').disabled"));
- assert.equal(await run("control('record-audio').dataset.recordingState"),'recording');
+ assert.equal(await run("control('record-audio').dataset.recordingState"),'recording');assert(await run("control('model-select').querySelector('.speech-select-trigger').disabled"));
  assert(await run("pop.getComputedStyle(control('record-audio').querySelector('svg')).fill!=='none'"));
  assert.equal(await run("pop.getComputedStyle(control('record-audio').querySelector('svg')).animationName"),'transcript-record');
  assert.equal(await run("pop.getComputedStyle(control('record-audio').querySelector('.record-duration')).animationName"),'none');
@@ -112,8 +112,8 @@ try{
  await run("control('capture-pause').click()");await until("control('capture-pause').getAttribute('aria-pressed')==='false'");await run("control('capture-toggle').click()");await until("!control('capture-toggle').classList.contains('is-running')");
  await run("pd.querySelector('#bilingual').click()");await until("pd.querySelector('#bilingual').getAttribute('aria-pressed')==='true'");assert.equal(await run("document.querySelector('#translation-window').getAttribute('aria-pressed')"),'true');assert.equal(await run("document.querySelector('#popout-translation')"),null);assert(!await run("pd.querySelector('#toastDock').textContent.includes('请先在翻译窗口开启翻译')"));
  await run("control('translation-open').click()");await until("!!document.querySelector('#popout-translation')?.contentWindow.speechToolbar");await run("window.td=document.querySelector('#popout-translation').contentDocument");assert.equal(await run("td.querySelectorAll('.window-title').length"),0);assert(await run("!!td.querySelector('#toggle svg')"));
- assert.equal(await run("td.querySelector('[data-style-control=model-select]').querySelectorAll('svg').length"),1);
- assert(await run("!!td.querySelector('[data-style-control=model-select] svg rect')"));
+ assert.equal(await run("td.querySelector('[data-style-control=model-select]').querySelectorAll('svg').length"),0);
+ assert.equal(await run("td.querySelector('[data-style-control=model-select] .speech-select').className"),await run("control('model-select').querySelector('.speech-select').className"));
  assert.equal(await run("td.querySelector('[data-style-control=language-row]').style.width"),'240px');
  assert.equal(await run("td.querySelector('[data-style-control=drag]').style.order"),'0');
  assert.equal(await run("child.SpeechPopupStyle.clean({translation:{toolbarVersion:2,controls:[{id:'translation-toggle'},{id:'drag',align:'right'},{id:'language-row',width:270}]}}).translation.controls[0].id"),'drag');
@@ -121,5 +121,19 @@ try{
  assert.equal(await run("child.SpeechPopupStyle.defaults().translation.controls.find(c=>c.id==='font').width"),104);
  await run("td.querySelector('#toggle').click()");await until("td.querySelector('#toggle').getAttribute('aria-pressed')==='false'");await run("(()=>{const select=td.querySelector('#translation-target');select.value='ja';select.dispatchEvent(new Event('change'))})()");await sleep(60);await run("pd.querySelector('#bilingual').click()");await until("pd.querySelector('#bilingual').getAttribute('aria-pressed')==='false'");await run("pd.querySelector('#bilingual').click()");await until("td.querySelector('#toggle').getAttribute('aria-pressed')==='true'");assert(await run("!!td.querySelector('#toggle svg')"));await sleep(450);assert.equal(await run('top.savedSettings.translationDirection'),'zh-ja');
  await call('Emulation.setFocusEmulationEnabled',{enabled:true});await run("pop.focus();control('auto-copy').focus();control('auto-copy').dispatchEvent(new pop.PointerEvent('pointerover',{bubbles:true}))");await until("!!pd.querySelector('#speech-hover-tip:not([hidden])')");assert(!await run("control('auto-copy').hasAttribute('title')"));assert(await run("pd.querySelector('#speech-hover-tip').textContent.length>0"));
+
+ // All selectors, including dynamically generated settings controls, share the rounded menu.
+ await run("child.speechSettings.select('general');form.querySelector('#remember-main-window').click();form.querySelector('#remember-popup-windows').click()");await sleep(600);
+ assert.equal(await run('top.savedSettings.rememberMainWindow'),false);assert.equal(await run('top.savedSettings.rememberPopupWindows'),false);
+ await run("form.querySelector('#reset-popup-windows').click()");await until("top.calls.some(c=>c.name==='reset_window_geometry'&&c.args.kind==='popups')");
+ await run("child.speechSettings.select('windows');window.fontSelect=form.querySelector('select[data-style-field=font]');window.fontBox=fontSelect.closest('.speech-select');window.fontInput=fontBox.querySelector('input');fontBox.scrollIntoView({block:'center'});fontInput.focus();fontInput.value='Microsft';fontInput.dispatchEvent(new child.Event('input',{bubbles:true}))");
+ await until("!!fontBox.querySelector('[role=option]')");assert.equal(await run("fontBox.querySelector('[role=option]').dataset.value"),'Microsoft YaHei');
+ assert(await run("(()=>{const r=fontBox.querySelector('.speech-options').getBoundingClientRect(),hit=form.elementFromPoint(r.left+10,r.top+12);return fontBox.querySelector('.speech-options').contains(hit)&&r.bottom<=child.innerHeight})()"));
+ await run("fontInput.dispatchEvent(new child.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}))");assert.equal(await run('fontSelect.value'),'Microsoft YaHei');assert.equal(await run("fontBox.querySelector('.speech-options').hidden"),true);
+ await run("fontInput.click()");assert(await run("[...fontBox.querySelectorAll('.speech-option-group')].some(n=>n.textContent==='最近使用的字体')"));assert(await run("fontBox.querySelector('[data-value=\"Microsoft YaHei\"] span').style.fontFamily.includes('Microsoft YaHei')"));
+ await run("fontBox.querySelector('.speech-font-remove').click()");assert(!await run("fontBox.querySelector('.speech-font-remove')"));
+ await run("fontInput.value='zzzznoavailablefont';fontInput.dispatchEvent(new child.Event('input',{bubbles:true}));fontInput.dispatchEvent(new child.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))");assert.equal(await run('fontSelect.value'),'Microsoft YaHei');assert.equal(await run('fontInput.value'),'Microsoft YaHei');
+ assert.equal(await run("[...form.querySelectorAll('select')].filter(el=>!el.hidden&&!el.multiple).length"),0);
+ await run("form.querySelector('.appearance-cancel').click()");
  assert.deepEqual(errors,[]);console.log('PASS: pointer drag, settings drafts and rollback, presets, runtime locks, popup recognition/model/recording/clipboard controls, automatic bilingual translation and custom tooltips');
 }finally{socket?.close();browser.kill();await new Promise(r=>server.close(r));await sleep(200);await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:300}).catch(()=>{})}

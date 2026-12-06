@@ -38,6 +38,7 @@
 .appearance-number-step svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5}
 #settings-dialog .appearance-number-step:hover{background:#e8f0ff;color:#2563eb}
 .appearance-table-host{overflow:auto;max-width:100%;margin:24px 0 4px;overscroll-behavior-x:contain;overscroll-behavior-y:auto;scrollbar-width:thin}
+.window-memory-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}.window-memory-row>label{display:inline-flex;align-items:center;gap:8px;font-size:13px}.window-memory-row input{accent-color:#2563eb}.window-memory-actions{margin-top:18px}
 .appearance-table{width:100%;min-width:1040px;border-collapse:collapse;font-size:12px}
 .appearance-table th{text-align:left;color:#7b8da4;font-weight:400;white-space:nowrap;padding:9px 10px;border-bottom:1px solid #e5edf7}
 .appearance-table td{padding:9px 10px;border-bottom:1px solid #e5edf7}

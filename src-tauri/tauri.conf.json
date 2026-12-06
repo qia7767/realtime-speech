@@ -11,6 +11,7 @@
     "windows": [
       {
         "title": "Realtime Speech",
+        "visible": false,
         "width": 960,
         "height": 700,
         "theme": "Light",

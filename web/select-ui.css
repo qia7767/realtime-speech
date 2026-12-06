@@ -1,0 +1,29 @@
+/* Rounded selectors and editable font menus, visually shared with PaperBridge. */
+.speech-select{position:relative;min-width:0;max-width:100%;width:100%;box-sizing:border-box;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}
+.speech-select>select[hidden]{display:none!important}
+.speech-select-face{display:flex;align-items:center;box-sizing:border-box;min-width:0;width:100%;border:1px solid #d7e0eb;border-radius:8px;background:#fff;color:#243650;overflow:hidden}
+.speech-select-face:hover{border-color:#b9cfff}.speech-select-face:focus-within{border-color:#60a5fa;box-shadow:0 0 0 2px #60a5fa24}
+body .speech-select .speech-select-trigger,body .speech-select .speech-select-arrow{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;width:100%;min-width:0;height:37px;margin:0;padding:0 10px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;cursor:pointer;box-shadow:none;outline:none;transform:none}
+.speech-select-current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.speech-select-arrow{flex:none}
+.speech-chevron{display:block;width:7px;height:7px;flex:none;border-right:1.7px solid #64748b;border-bottom:1.7px solid #64748b;transform:translateY(-2px) rotate(45deg)}
+.speech-select-trigger>.speech-select-arrow{width:auto!important;padding:0!important;height:auto!important;flex:none}
+.speech-select[data-disabled=true]{opacity:.45}.speech-select[data-disabled=true] button{cursor:default}
+.speech-options{position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:4px;overflow:auto;overscroll-behavior:contain;border:1px solid #d7e0eb;border-radius:9px;background:white;color:#243650;box-shadow:0 8px 24px #0f172a24;z-index:1000;scrollbar-width:thin;font:13px "Segoe UI","Microsoft YaHei UI",sans-serif}
+.speech-options[hidden]{display:none!important}.speech-options::backdrop{background:transparent;pointer-events:none}
+.speech-option-row{display:flex;align-items:center;border-radius:6px;min-width:0}
+body .speech-options .speech-option{display:flex;align-items:center;gap:8px;flex:1;min-width:0;box-sizing:border-box;width:100%;min-height:30px;padding:6px 9px;margin:0;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;box-shadow:none;transform:none}
+.speech-option>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.speech-option[aria-selected=true]::after{content:'✓';color:#2563eb;flex:none}
+body .speech-options .speech-option:is(:hover,:focus-visible,.is-highlighted,[aria-selected=true]){background:#eff6ff;color:#1d4ed8;outline:none}
+.speech-option-group{padding:8px 9px 4px;color:#64748b;font-size:12px;font-weight:600}.speech-option-group:not(:first-child){margin-top:5px;border-top:1px solid #e5ebf3}
+body .speech-select input.speech-font-input{box-sizing:border-box;min-width:0;width:100%;height:34px;margin:0;padding:0 8px;border:0;border-radius:0;background:transparent;color:#243650;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;outline:none;box-shadow:none}
+body .speech-font-picker .speech-select-arrow{justify-content:center;flex:0 0 28px;width:28px;height:34px;padding:0}
+.speech-font-options .speech-option{min-height:34px;font-size:14px}.speech-font-options .speech-option-row:hover{background:#f4f7fc}
+body .speech-options .speech-font-remove{display:grid;place-items:center;flex:none;width:24px;height:24px;margin:0 3px;padding:0;border:0;border-radius:5px;background:transparent;color:#a5b2c2;font:18px "Segoe UI",sans-serif;cursor:pointer;box-shadow:none}
+body .speech-options .speech-font-remove:hover{background:#dce8f8;color:#526b8e}.speech-no-match{padding:12px 10px;color:#64748b}
+.appearance-fields .speech-select{width:190px}.appearance-table .speech-select{width:72px}.appearance-presets .speech-select{width:200px}.appearance-type>.speech-select{width:160px}
+body[data-popup] .popup-toolbar>.popup-model{padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+.popup-model .speech-select{height:100%;font-size:11px}.popup-model .speech-select-face{height:100%;border-radius:6px;background:linear-gradient(#fff,#eef3f9)}
+body .popup-model .speech-select-trigger{height:100%;padding:0 7px;gap:5px}.popup-model[data-custom-background=true] .speech-select-face{background:var(--control-bg)!important}.popup-model[data-custom-border=true] .speech-select-face{border-color:var(--control-border)!important}
+.popup-toolbar .format-select .speech-select{min-width:0;font-size:12px}.popup-toolbar .format-select .speech-select-trigger{height:27px;padding:0 5px}
+.language-trigger{border-radius:8px!important;border-color:#d7e0eb!important}.language-trigger:focus-visible{outline:2px solid #60a5fa!important;outline-offset:1px}.language-menu{border-radius:9px!important;padding:4px!important;border-color:#d7e0eb!important;box-shadow:0 8px 24px #0f172a24!important}.language-option{border-radius:6px!important;margin:0!important;min-height:30px}.language-option:is(:hover,:focus,[aria-selected=true]){background:#eff6ff!important;color:#1d4ed8!important}

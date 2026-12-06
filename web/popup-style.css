@@ -1,10 +1,11 @@
 body[data-popup]{background:var(--popup-background,#fff)!important;border-color:var(--popup-border,#dce5ef)!important}
-body[data-popup] .popup-toolbar{position:relative;display:flex;flex-flow:row wrap;align-items:center;gap:4px;flex:0 0 auto;height:auto;min-height:38px;padding:4px calc(var(--popup-close-width,27px) + 10px) 4px 5px;background:transparent;border:0}
-.popup-toolbar>[data-style-control]{box-sizing:border-box;align-items:center;justify-content:center;min-height:28px;height:29px;overflow:hidden;border-radius:5px;flex:none;margin:0;padding:3px;white-space:nowrap;color:var(--control-color,#7b8b9e)}
+body[data-popup] .popup-toolbar{position:relative;display:flex;flex-flow:row wrap;align-items:center;gap:4px;flex:0 0 auto;height:auto;min-height:38px;padding:4px calc(var(--popup-window-width,87px) + 10px) 4px 5px;background:transparent;border:0}
+.popup-toolbar [data-style-control]{box-sizing:border-box;align-items:center;justify-content:center;min-height:28px;height:29px;overflow:hidden;border-radius:5px;flex:none;margin:0;padding:3px;white-space:nowrap;color:var(--control-color,#7b8b9e)}
 .popup-toolbar>.window-title{justify-content:flex-start;padding:0 3px;gap:5px;min-width:36px;font-size:12px;flex:0 1 82px}
 .popup-toolbar>.window-title .window-icon{height:15px;width:15px}
 .popup-toolbar>.popup-toolbar-space{flex:1;min-width:0;height:20px}
-.popup-toolbar>[data-style-control=close]{position:absolute;right:5px;top:4px}
+.popup-window-controls{position:absolute;right:5px;top:4px;display:flex;align-items:center;gap:3px;flex-wrap:nowrap}
+.popup-window-controls>[data-style-control]{flex-shrink:0!important;position:static}
 .popup-toolbar .popup-vector{display:inline-flex;border:1px solid transparent;background:transparent;cursor:pointer}
 .popup-toolbar :is(.popup-vector,.window-control):hover{background:#e8eef6}
 .popup-toolbar svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
@@ -24,8 +25,8 @@ body[data-popup] .popup-toolbar .language-row{display:flex;flex-basis:auto;min-w
 .popup-toolbar>label input{flex:none;margin:0;accent-color:#2563eb}
 .popup-toolbar .format-select{gap:4px}
 .popup-toolbar #format{height:28px;max-width:100%;font-size:12px;padding:2px 3px;border:0;background:transparent}
-.popup-toolbar>[data-custom-background=true]{background:var(--control-bg)!important;box-shadow:none!important}
-.popup-toolbar>[data-custom-border=true]{border:1px solid var(--control-border)!important}
+.popup-toolbar [data-custom-background=true]{background:var(--control-bg)!important;box-shadow:none!important}
+.popup-toolbar [data-custom-border=true]{border:1px solid var(--control-border)!important}
 .popup-toolbar>[data-style-control=language-row][data-custom-background=true] .language-trigger{background:var(--control-bg)!important}
 body[data-popup] :is(#results,.records){background:transparent;border-color:var(--popup-border,#dce5ef)!important}
 body[data-popup] :is(.utterance,.row){background:transparent;border-bottom-color:var(--popup-border,#dce5ef)}
@@ -44,6 +45,7 @@ body[data-popup] .popup-toolbar>.popup-vector[aria-pressed=true]{background:#eff
 body[data-text-shadow=true] :is(.text,.translation,.row>span:not(.meta),.row-content>div:not(.meta),.preview){text-shadow:0 1px 3px #000b,0 0 1px #000b}
 body[data-immersive=true] .popup-toolbar{position:absolute;z-index:10;right:3px;top:3px;width:63px;height:28px;min-height:28px;padding:0;gap:2px;opacity:.12;transition:opacity .15s}
 body[data-immersive=true] .popup-toolbar:is(:hover,:focus-within){opacity:1}
+body[data-immersive=true] .popup-window-controls{display:none!important}
 body[data-immersive=true] .popup-toolbar>[data-style-control]:not([data-style-control=immersive]):not([data-style-control=drag]){display:none!important}
 body[data-immersive=true] .popup-toolbar>[data-style-control=immersive],body[data-immersive=true] .popup-toolbar>[data-style-control=drag]{display:inline-flex!important;min-width:26px!important;max-width:28px!important;width:28px!important;height:27px;order:0!important;color:var(--popup-source-color,#64748b)}
 body[data-immersive=true] .popup-history-status{display:none!important}

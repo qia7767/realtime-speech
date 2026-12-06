@@ -10,6 +10,8 @@ __pycache__/
 *.py[cod]
 *.spec
 app-config.json
+window-state.json
+window-state.json.tmp
 .app-config-*.tmp
 exports/
 *.log

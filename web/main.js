@@ -15,6 +15,7 @@ if(window.popupStyleEditor)window.popupStyleEditor.onChange=(value,presets,expec
 listen('popup-style-request',()=>emit('popup-style',popupStyles)).catch(()=>{});
 const textScales={main:100,popout:100,translation:100,history:100};
 function setActionLabel(button,label){const text=button.querySelector?.('.button-label')||button;text.textContent=label;button.title=label;button.setAttribute('aria-label',label)}
+const rememberMainWindow=document.querySelector('#remember-main-window'),rememberPopupWindows=document.querySelector('#remember-popup-windows');
 const closeBehavior=document.querySelector('#close-behavior');let appliedCloseBehavior='exit';
 let settingsReady=false,settingsSaveTimer=null,settingsWrite=Promise.resolve(),restoredSources=[],contextPresets=[];
 const logEntries=[];const logDialog=document.querySelector('#log-dialog'),logContent=document.querySelector('#log-content');
@@ -146,7 +147,7 @@ presetSelect.onchange=()=>{if(presetSelect.value){context.value=presetSelect.val
 document.querySelector('#save-preset').onclick=()=>{const text=context.value.trim();if(!text){setStatus('请先填写提示词');return}if(!contextPresets.includes(text)){if(contextPresets.length>=30){setStatus('最多保存 30 条提示词');return}contextPresets.push(text)}renderPresets();presetSelect.value=text;scheduleSettingsSave();setStatus('提示词已保存')};
 document.querySelector('#delete-preset').onclick=()=>{if(!presetSelect.value){setStatus('请先选择提示词');return}contextPresets=contextPresets.filter(x=>x!==presetSelect.value);renderPresets();scheduleSettingsSave();setStatus('提示词已删除')};
 context.addEventListener('input',updateContextCount);updateContextCount();renderPresets();
-function scheduleSettingsSave(immediate=false){sendCaptureState();window.settingsBridge?.sync();if(!settingsReady)return;clearTimeout(settingsSaveTimer);const write=()=>{saveModelSettings();const settings={version:1,language:language.value,model:model.value,modelSettings,context:context.value,timeMode:timeMode.value,autoCopy:!!auto.checked,recordAudio:recordArmed,keepModel:!!keepModel.checked,recordRoot:recordRoot.value,textScales:{...textScales},popupStyles,popupStylePresets,sources:selectedSources().map(({kind,id})=>({kind,id})),translationDirection,translationParallelism:translationParallelism?.value||'auto',closeBehavior:closeBehavior?.value||'exit',contextPresets,uiLanguage:document.querySelector('#ui-language').value};settingsWrite=settingsWrite.then(()=>invoke('save_settings',{settings})).catch(e=>{setStatus('保存配置失败：'+e);return false});};if(immediate===true){write();return settingsWrite}settingsSaveTimer=setTimeout(write,400)}
+function scheduleSettingsSave(immediate=false){sendCaptureState();window.settingsBridge?.sync();if(!settingsReady)return;clearTimeout(settingsSaveTimer);const write=()=>{saveModelSettings();const settings={version:1,language:language.value,model:model.value,modelSettings,context:context.value,timeMode:timeMode.value,autoCopy:!!auto.checked,recordAudio:recordArmed,keepModel:!!keepModel.checked,recordRoot:recordRoot.value,textScales:{...textScales},popupStyles,popupStylePresets,sources:selectedSources().map(({kind,id})=>({kind,id})),translationDirection,translationParallelism:translationParallelism?.value||'auto',closeBehavior:closeBehavior?.value||'exit',rememberMainWindow:rememberMainWindow?.checked!==false,rememberPopupWindows:rememberPopupWindows?.checked!==false,contextPresets,uiLanguage:document.querySelector('#ui-language').value};settingsWrite=settingsWrite.then(()=>invoke('save_settings',{settings})).catch(e=>{setStatus('保存配置失败：'+e);return false});};if(immediate===true){write();return settingsWrite}settingsSaveTimer=setTimeout(write,400)}
 function restoreSettings(settings){
  if(!settings||typeof settings!=='object')return;
  popupStyles=window.SpeechPopupStyle?.clean(settings.popupStyles)||{};popupStylePresets=window.SpeechPopupStyle?.cleanPresets(settings.popupStylePresets)||[];window.popupStyleEditor?.read(popupStyles,popupStylePresets);emit('popup-style',popupStyles).catch(()=>{});
@@ -163,8 +164,10 @@ function restoreSettings(settings){
  if(['zh-en','en-zh','yue-en','en-yue','ja-en','en-ja','ja-zh','zh-ja','yue-ja','ja-yue'].includes(settings.translationDirection))translationDirection=settings.translationDirection;
  if(translationParallelism&&['auto','1','2','3','4'].includes(settings.translationParallelism))translationParallelism.value=settings.translationParallelism;
  if(closeBehavior&&['exit','tray'].includes(settings.closeBehavior)){closeBehavior.value=settings.closeBehavior;appliedCloseBehavior=settings.closeBehavior;}
+ if(rememberMainWindow)rememberMainWindow.checked=settings.rememberMainWindow!==false;if(rememberPopupWindows)rememberPopupWindows.checked=settings.rememberPopupWindows!==false;
  window.languagePicker?.sync();window.uiLanguagePicker?.sync();
 }
+for(const element of [rememberMainWindow,rememberPopupWindows].filter(Boolean))element.addEventListener('change',scheduleSettingsSave);
 for(const element of [language,model,device,precision,beam,interval,timeMode,auto,keepModel,document.querySelector('#ui-language')])element.addEventListener('change',scheduleSettingsSave);
 context.addEventListener('input',scheduleSettingsSave);
 document.querySelector('#ui-language').addEventListener('change',()=>window.i18n?.set(document.querySelector('#ui-language').value));

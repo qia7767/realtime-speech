@@ -1,4 +1,17 @@
 window.SpeechWindowMessages={
+ '输入字体名称':['Type a font name','輸入字型名稱','フォント名を入力'],
+ '展开字体列表':['Open font list','展開字型清單','フォント一覧を開く'],
+ '最近使用的字体':['Recent fonts','最近使用的字型','最近使用したフォント'],
+ '所有字体':['All fonts','所有字型','すべてのフォント'],
+ '从最近使用中移除':['Remove from recent fonts','從最近使用中移除','最近のフォントから削除'],
+ '未找到匹配字体':['No matching fonts','找不到符合的字型','一致するフォントがありません'],
+ '记住主窗口尺寸与位置':['Remember main window size and position','記住主視窗大小與位置','メインウィンドウのサイズと位置を記憶'],
+ '记住小窗尺寸与位置':['Remember pop-out sizes and positions','記住小窗大小與位置','小窓のサイズと位置を記憶'],
+ '重置主窗口':['Reset main window','重設主視窗','メインウィンドウをリセット'],
+ '重置小窗':['Reset pop-outs','重設小窗','小窓をリセット'],
+ '重置所有窗口位置':['Reset all window positions','重設所有視窗位置','すべてのウィンドウ位置をリセット'],
+ '窗口尺寸与位置已重置':['Window sizes and positions reset','視窗大小與位置已重設','ウィンドウのサイズと位置をリセットしました'],
+
  '完全透明':['Fully transparent','完全透明','完全に透明'],
  '窗口标题':['Window title','視窗標題','ウィンドウタイトル'],
  '时间与来源':['Time and source','時間與來源','時刻と入力元'],

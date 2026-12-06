@@ -41,9 +41,9 @@ Release 提供 `SHA256SUMS.txt`，可用 `Get-FileHash 文件名 -Algorithm SHA2
 
 ## 更新与迁移
 
-Windows 后续更新通常只需下载新的**轻量程序包**，覆盖应用程序及 `worker`；保留已有 `models`、`app-config.json`、`exports`，以及 GPU 完整版留下的 `worker/_internal/nvidia`。模型变更时会在发布说明中单独标明。
+Windows 后续更新通常只需下载新的**轻量程序包**，覆盖应用程序及 `worker`；保留已有 `models`、`app-config.json`、`window-state.json`、`exports`，以及 GPU 完整版留下的 `worker/_internal/nvidia`。模型变更时会在发布说明中单独标明。
 
-Linux 更新时覆盖新程序包中的文件，保留 `models`、`app-config.json` 和 `exports`。
+Linux 更新时覆盖新程序包中的文件，保留 `models`、`app-config.json`、`window-state.json` 和 `exports`。
 
 迁移到其他同平台电脑时复制整个 `RealtimeSpeech` 文件夹。发布包不包含开发者的配置、录音或识别记录。
 
@@ -72,7 +72,7 @@ Linux 更新时覆盖新程序包中的文件，保留 `models`、`app-config.js
 
 界面支持简体中文、繁体中文、英语和日语。可设置识别语言、模型、CPU / GPU、计算精度、识别精度、自定义预览间隔（0.5–20 秒）、上下文提示和各窗口文字大小。上下文提示上限 500 字，可保存最多 30 条。
 
-配置保存在程序旁的 `app-config.json`。关闭主窗口时默认退出，可在设置中选择隐藏到托盘继续运行。托盘提供主窗口、识别小窗、翻译、记录与导出、设置、帮助和退出入口。重复启动会恢复已有实例。
+配置保存在程序旁的 `app-config.json`。窗口尺寸与位置保存在同目录的 `window-state.json`，各窗口独立记忆；可在“设置 → 通用 → 窗口与托盘”分别关闭记忆，或重置主窗口、小窗及全部窗口。换显示器或缩放比例后会调整到可见区域。关闭主窗口时默认退出，可在设置中选择隐藏到托盘继续运行。托盘提供主窗口、识别小窗、翻译、记录与导出、设置、帮助和退出入口。重复启动会恢复已有实例。
 
 ## 开发
 
