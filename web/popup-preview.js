@@ -12,6 +12,6 @@
    const walker=doc.createTreeWalker(body,NodeFilter.SHOW_TEXT);for(let node=walker.nextNode();node;node=walker.nextNode()){if(node.parentElement.closest('#results,#records'))continue;node.nodeValue=t(node.nodeValue)}
    this.frame.style.height='188px';
   }
-  fit(){if(!this.style)return;const width=this.style.previewWidth,available=this.host.parentElement.clientWidth;this.host.style.width=Math.min(width,available)+'px';this.frame.style.width=width+'px';const ratio=Math.min(1,available/width);this.frame.style.transform='scale('+ratio+')';this.host.style.height=188*ratio+4+'px'}
+  fit(){if(!this.style)return;const width=this.style.previewWidth,available=this.host.parentElement.clientWidth;this.host.style.width=Math.min(width,available)+'px';this.frame.style.width=width+'px';const ratio=Math.min(1,available/width);this.frame.style.transform='scale('+ratio+')';this.host.style.height=188*ratio+'px';this.host.dataset.transparency=String(this.style.backgroundOpacity<100);this.host.style.boxShadow=this.style.shadow?'0 2px 6px #0f172a16':'none'}
  };
 })();

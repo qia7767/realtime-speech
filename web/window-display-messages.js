@@ -55,6 +55,7 @@ window.SpeechWindowMessages={
  '导出格式':['Export format','匯出格式','出力形式'],
  '识别模型':['Recognition model','辨識模型','認識モデル'],
  '录音已待命':['Recording armed','錄音已待命','録音待機中'],
+ '录音已暂停':['Recording paused','錄音已暫停','録音を一時停止中'],
  '开启自动复制原文':['Enable transcript auto-copy','開啟自動複製原文','原文の自動コピーを有効にする'],
  '关闭自动复制原文':['Disable transcript auto-copy','關閉自動複製原文','原文の自動コピーを無効にする'],
  '已开启自动复制原文':['Transcript auto-copy enabled','已開啟自動複製原文','原文の自動コピーを有効にしました'],

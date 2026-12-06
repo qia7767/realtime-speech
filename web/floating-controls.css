@@ -15,16 +15,27 @@ body[data-popup] .popup-toolbar>.translation-toggle.active{border-color:#f2b3b8;
 .popup-model>svg{width:16px;height:16px;flex:none;color:#7c8fa8}
 .popup-toolbar .popup-model select{flex:1;min-width:0;width:100%;height:26px;max-width:100%;border:0;border-radius:0;background:transparent;color:#516780;font:11px "Segoe UI",sans-serif;padding:0 1px;cursor:pointer}
 .popup-toolbar .record-duration{font:10px/1 Consolas,monospace;letter-spacing:-.3px;white-space:nowrap}
+body[data-popup=transcript] .popup-toolbar .record-duration{font:600 12px/1 Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:0}
+body[data-popup=transcript] .popup-toolbar>[data-style-control=record-audio].has-hours{min-width:98px!important;max-width:none!important}
+body[data-popup=transcript] .popup-toolbar>[data-style-control=record-audio][data-recording-state=armed]>svg{color:#c44957}
+body[data-popup=transcript] .popup-toolbar>[data-style-control=record-audio][data-recording-state=recording]>svg{fill:currentColor;stroke-width:1.2;filter:drop-shadow(0 0 2px #d8484940)}
+body[data-popup=transcript] .popup-toolbar>[data-style-control=record-audio][data-recording-state=paused]{border-color:#e6cf9f;color:#a67818;background:linear-gradient(#fffcf4,#fff0ce)}
+body[data-popup=transcript] .popup-toolbar>[data-style-control=record-audio][data-recording-state=paused]>svg{fill:currentColor;animation:none}
+body[data-popup=transcript] .popup-toolbar>.popup-font{padding:0 1px;gap:0}
+body[data-popup=transcript] .popup-toolbar .popup-font>button{padding:0 1px;flex:0 0 16px}
+body[data-popup=transcript] .popup-toolbar .popup-font>.popup-font-value{flex:1 1 auto;min-width:32px}
 .popup-toolbar .window-icon{fill:initial;stroke:none}
 .popup-toolbar .window-icon rect{fill:#334155;stroke:none}.popup-toolbar .window-icon path{stroke:#fff;fill:none}
 .popup-toolbar>button.is-loading::after{content:"";position:absolute;inset:1px;border:1.5px solid transparent;border-top-color:#2563eb;border-right-color:#2563eb;border-radius:5px;pointer-events:none;animation:control-loading .8s linear infinite}
 .popup-toolbar>button.is-recording svg{animation:control-record 1.2s ease-in-out infinite}
 .speech-hover-tip{position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:8px 11px;border:1px solid #cbd9eb;border-radius:8px;background:#f8fbff;color:#33455f;box-shadow:0 5px 18px #20305024;font:12px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;animation:tip-in .1s ease-out}
 .speech-hover-tip[hidden]{display:none!important}
-.appearance-control-symbol{display:inline-flex;align-items:center;margin-left:auto;color:#7e93ae}
+.appearance-control-symbol{display:inline-flex;align-items:center;flex:none;color:#7e93ae}
 .appearance-control-symbol svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .appearance-grip{touch-action:none;user-select:none}.sort-active,.sort-active *{cursor:grabbing!important;user-select:none!important}
 .appearance-table tr.sort-dragging{opacity:.35}.appearance-table tr.sort-before>td{box-shadow:inset 0 2px #4385f5!important}.appearance-table tr.sort-after>td{box-shadow:inset 0 -2px #4385f5!important}
 .sort-ghost{position:fixed;z-index:2147483646;pointer-events:none;padding:7px 11px;border:1px solid #b5ccef;border-radius:7px;background:#f5f9ff;box-shadow:0 5px 18px #20305025;color:#3c5e8e;font:12px "Segoe UI","Microsoft YaHei",sans-serif}
-@keyframes control-loading{to{transform:rotate(360deg)}}@keyframes control-record{50%{opacity:.45}}@keyframes tip-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@keyframes control-loading{to{transform:rotate(360deg)}}@keyframes control-record{50%{opacity:.45}}@keyframes transcript-record{0%,100%{opacity:1}50%{opacity:.5}}@keyframes tip-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+body[data-popup=transcript] .popup-toolbar>button.is-recording svg{animation-name:transcript-record}
 @media(prefers-reduced-motion:reduce){.popup-toolbar>button.is-loading::after,.popup-toolbar>button.is-recording svg,.speech-hover-tip{animation:none}}
+@media(prefers-reduced-motion:reduce){body[data-popup=transcript] .popup-toolbar>button.is-recording svg{animation:none}}
