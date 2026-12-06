@@ -109,6 +109,7 @@ try{
   const m=await evaluate(`JSON.stringify({lang:document.documentElement.lang,page:'${page}',active:[...document.querySelectorAll('.settings-tab[aria-selected=true]')].map(x=>x.dataset.settingsPage),panels:[...document.querySelectorAll('.settings-panel')].filter(x=>!x.hidden).map(x=>x.id),visible:[...document.querySelectorAll('#settings-panel-${page} input,#settings-panel-${page} select')].filter(x=>!x.hidden&&x.getClientRects().length&&!x.closest('.appearance-table-host')).every(x=>{const r=x.getBoundingClientRect(),body=document.querySelector('#settings-dialog .modal-body').getBoundingClientRect();return r.left>=body.left&&r.right<=body.right+1})})`);
   const r=JSON.parse(m);assert.deepEqual(r.active,[page]);assert.deepEqual(r.panels,['settings-panel-'+page]);assert(r.visible,m);reports.push(r);
  }
+ await evaluate("window.i18n.set('zh-CN',false);window.speechSettings.select('recording')");await screenshot('settings-recording');
  await evaluate("window.i18n.set('zh-CN',false);window.speechSettings.select('windows')");await screenshot('settings-windows');
  await evaluate("(()=>{const box=document.querySelector('#settings-dialog .modal-body'),editor=document.querySelector('#popup-style-editor');box.scrollTop=editor.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-16})()");await screenshot('settings-appearance');
  await evaluate("document.querySelector('#settings-tab-windows').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");

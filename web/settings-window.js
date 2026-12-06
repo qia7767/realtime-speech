@@ -3,7 +3,7 @@
  root.inert=true;
  function send(el,type){if(!ready||!el.id||el.closest('#popup-style-editor'))return;const next=++serial;pending.set(el.id,next);events.emit('settings-edit',{serial:next,id:el.id,type,value:el.value,checked:el.checked}).catch(e=>window.notifyUser(String(e),{level:'error'}))}
  for(const type of ['input','change'])root.addEventListener(type,e=>{if(e.target.matches('input[id],select[id],textarea[id]'))send(e.target,type)});
- const commands=['save-preset','delete-preset','choose-record-root','reset-record-root','copy-log','clear-log'];for(const id of commands)document.getElementById(id).onclick=()=>events.emit('settings-command',id);
+ const commands=['save-preset','delete-preset','choose-record-root','reset-record-root','open-record-root','copy-log','clear-log'];for(const id of commands)document.getElementById(id).onclick=()=>events.emit('settings-command',id);
  document.querySelector('#open-log').onclick=()=>document.querySelector('#log-dialog').showModal();document.querySelector('#close-log').onclick=()=>document.querySelector('#log-dialog').close();
  document.querySelector('#clear-log').onclick=async()=>{if(await window.confirmClear('清空运行日志？','本次运行的日志将被清空，且无法恢复。'))events.emit('settings-command','clear-log-confirmed')};
  root.addEventListener('pointerdown',event=>{if(document.body.classList.contains('recognition-active')&&event.target.closest('.lockable')){event.preventDefault();window.notifyUser('请停止识别后再修改设置')}});
