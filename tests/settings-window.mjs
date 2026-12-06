@@ -122,6 +122,14 @@ try{
  await run("td.querySelector('#toggle').click()");await until("td.querySelector('#toggle').getAttribute('aria-pressed')==='false'");await run("(()=>{const select=td.querySelector('#translation-target');select.value='ja';select.dispatchEvent(new Event('change'))})()");await sleep(60);await run("pd.querySelector('#bilingual').click()");await until("pd.querySelector('#bilingual').getAttribute('aria-pressed')==='false'");await run("pd.querySelector('#bilingual').click()");await until("td.querySelector('#toggle').getAttribute('aria-pressed')==='true'");assert(await run("!!td.querySelector('#toggle svg')"));await sleep(450);assert.equal(await run('top.savedSettings.translationDirection'),'zh-ja');
  await call('Emulation.setFocusEmulationEnabled',{enabled:true});await run("pop.focus();control('auto-copy').focus();control('auto-copy').dispatchEvent(new pop.PointerEvent('pointerover',{bubbles:true}))");await until("!!pd.querySelector('#speech-hover-tip:not([hidden])')");assert(!await run("control('auto-copy').hasAttribute('title')"));assert(await run("pd.querySelector('#speech-hover-tip').textContent.length>0"));
 
+ // Import the actual distributable transparent presets and verify their rendered surfaces.
+ for(const kind of ['transcript','translation','history']){
+  const json=await fs.readFile(path.join(root,'docs/presets','fully-transparent-'+kind+'.json'),'utf8');
+  await run(`child.speechSettings.select('windows');child.popupStyleEditor.setKind('${kind}');(()=>{const input=form.querySelector('#appearance-import'),file=new child.File([${JSON.stringify(json)}],'transparent.json',{type:'application/json'});Object.defineProperty(input,'files',{configurable:true,value:[file]});input.dispatchEvent(new child.Event('change'))})()`);
+  await until(`child.popupStyleEditor.values().styles['${kind}'].shadow===false&&child.popupStyleEditor.values().styles['${kind}'].backgroundOpacity===0`);
+  await until("(()=>{const body=form.querySelector('.appearance-preview-frame').contentDocument?.body;return body?.dataset.popupShadow==='false'&&body.querySelector('.popup-surface')&&child.getComputedStyle(body.querySelector('.popup-surface')).boxShadow==='none'})()");
+  assert(await run(`(()=>{const s=child.popupStyleEditor.values().styles['${kind}'];return s.borderOpacity===0&&!s.showMetadata&&s.immersiveDefault&&s.controls.every(c=>c.backgroundOpacity===0&&c.borderOpacity===0)})()`));
+ }
  // All selectors, including dynamically generated settings controls, share the rounded menu.
  await run("child.speechSettings.select('general');form.querySelector('#remember-main-window').click();form.querySelector('#remember-popup-windows').click()");await sleep(600);
  assert.equal(await run('top.savedSettings.rememberMainWindow'),false);assert.equal(await run('top.savedSettings.rememberPopupWindows'),false);

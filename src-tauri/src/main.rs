@@ -89,7 +89,7 @@ async fn translate_text(app:tauri::AppHandle, direction:String, text:String, wor
 #[tauri::command]
 async fn toggle_translation(app:tauri::AppHandle) -> Result<bool,String> {
  if let Some(window)=app.get_webview_window("translation") {window.set_focus().map_err(|e|e.to_string())?;} else {
-  let window=tauri::WebviewWindowBuilder::new(&app,"translation",tauri::WebviewUrl::App("translation.html".into())).title("实时翻译").theme(Some(tauri::Theme::Light)).decorations(false).transparent(true).shadow(true).inner_size(720.0,540.0).min_inner_size(420.0,300.0).visible(false).build().map_err(|e|e.to_string())?;window_geometry::restore(&window);
+  let window=tauri::WebviewWindowBuilder::new(&app,"translation",tauri::WebviewUrl::App("translation.html".into())).title("实时翻译").theme(Some(tauri::Theme::Light)).decorations(false).transparent(true).shadow(false).inner_size(720.0,540.0).min_inner_size(420.0,300.0).visible(false).build().map_err(|e|e.to_string())?;window_geometry::restore(&window);
  } Ok(true)
 }
 
@@ -114,7 +114,9 @@ async fn open_popup_window(app:tauri::AppHandle,kind:String)->Result<(),String>{
 #[tauri::command]
 fn set_popup_shadow(window:tauri::WebviewWindow,shadow:bool)->Result<(),String>{
  if !["transcript","translation","history"].contains(&window.label()){return Err("此窗口不支持样式调整".into())}
- window.set_shadow(shadow).map_err(|e|e.to_string())?;platform::prepare_popup_frame(&window);Ok(())
+ // Keep the command compatible with older frontends; the requested shadow is drawn by CSS.
+ // Native undecorated shadows add a separate 1px white frame, even with DWM border color hidden.
+ let _=shadow;window.set_shadow(false).map_err(|e|e.to_string())?;platform::prepare_popup_frame(&window);Ok(())
 }
 
 fn app_directory() -> Result<std::path::PathBuf,String> {
@@ -275,7 +277,7 @@ async fn toggle_transcript(app:tauri::AppHandle) -> Result<bool,String> {
   Ok(false)
  } else {
   let window=tauri::WebviewWindowBuilder::new(&app,"transcript",tauri::WebviewUrl::App("transcript.html".into()))
-   .title("识别文字").theme(Some(tauri::Theme::Light)).decorations(false).transparent(true).shadow(true).inner_size(680.0,420.0).min_inner_size(320.0,180.0)
+   .title("识别文字").theme(Some(tauri::Theme::Light)).decorations(false).transparent(true).shadow(false).inner_size(680.0,420.0).min_inner_size(320.0,180.0)
    .always_on_top(true).visible(false).build().map_err(|e|e.to_string())?;window_geometry::restore(&window);
   Ok(true)
  }
@@ -292,7 +294,7 @@ async fn toggle_history(app:tauri::AppHandle) -> Result<bool,String> {
   Ok(true)
  } else {
   let window=tauri::WebviewWindowBuilder::new(&app,"history",tauri::WebviewUrl::App("history.html".into()))
-   .title("识别记录与导出").theme(Some(tauri::Theme::Light)).decorations(false).transparent(true).shadow(true).inner_size(850.0,620.0).min_inner_size(540.0,360.0)
+   .title("识别记录与导出").theme(Some(tauri::Theme::Light)).decorations(false).transparent(true).shadow(false).inner_size(850.0,620.0).min_inner_size(540.0,360.0)
    .visible(false).build().map_err(|e|e.to_string())?;window_geometry::restore(&window);
   Ok(true)
  }

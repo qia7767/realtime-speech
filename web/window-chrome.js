@@ -7,6 +7,7 @@
   const serial=++refreshSerial;
   try{
    const expanded=await native.isMaximized();if(serial!==refreshSerial)return;
+   if(document.body)document.body.dataset.windowMaximized=String(expanded);
    maximize.setAttribute('data-maximized',String(expanded));
    const label=window.i18n?.text?.(expanded?'还原窗口':'最大化窗口')||(expanded?'还原窗口':'最大化窗口');
    maximize.title=label;maximize.setAttribute('aria-label',label);

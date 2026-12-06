@@ -37,13 +37,19 @@ try{
   for(let i=0;i<100;i++){if(await evaluate(`document.readyState==='complete'&&${file==='index.html'?"!!window.speechSettings":"document.querySelectorAll('#results .line,#results .row,#records .row').length>=2"}`))break;if(i===99)throw Error('Page did not initialize: '+file);await sleep(80)}
   await evaluate('document.fonts.ready');
  }
- async function screenshot(name){await evaluate("document.querySelectorAll('.toast-dock').forEach(el=>el.replaceChildren())");await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');const result=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(output,name+'.png'),Buffer.from(result.data,'base64'))}
+ async function screenshot(name){await evaluate("document.querySelectorAll('.toast-dock').forEach(el=>el.replaceChildren())");await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');const result=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(output,name+'.png'),Buffer.from(result.data,'base64'));return result.data}
  for(const [file,width,height]of[['transcript.html',680,420],['translation.html',720,540],['history.html',850,500]]){
   await load(file,width,height);
   await evaluate("(()=>{const value=window.SpeechPopupStyle.defaults();for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()");
   if(file==='transcript.html')await evaluate("document.querySelector('#bilingual').click()");
   await screenshot(file.replace('.html',''));
-  assert(await evaluate("(()=>{const surface=document.querySelector('.popup-surface'),s=getComputedStyle(surface),b=getComputedStyle(document.body);return document.querySelectorAll('.popup-surface').length===1&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)'&&s.borderTopWidth==='1px'&&s.borderRadius==='9px'&&surface.getBoundingClientRect().width===innerWidth})()"),'Popup painted more than one outer frame');
+  assert(await evaluate("(()=>{const surface=document.querySelector('.popup-surface'),s=getComputedStyle(surface),b=getComputedStyle(document.body);return document.querySelectorAll('.popup-surface').length===1&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)'&&s.borderTopWidth==='1px'&&s.borderRadius==='9px'&&surface.getBoundingClientRect().width===innerWidth-12&&surface.getBoundingClientRect().left===6})()"),'Popup painted more than one outer frame');
+  await evaluate(`(()=>{const value=window.SpeechPopupStyle.defaults();value['${file.replace('.html','')}'].shadow=false;for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
+  assert(await evaluate("(()=>{const surface=document.querySelector('.popup-surface'),r=surface.getBoundingClientRect();return r.left===0&&r.width===innerWidth&&getComputedStyle(surface).boxShadow==='none'})()"),'Shadow off left a gutter or shadow');
+  await evaluate(`(()=>{const value=window.SpeechPopupStyle.defaults();for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value});document.body.dataset.windowMaximized='true'})()`);
+  assert(await evaluate("(()=>{const surface=document.querySelector('.popup-surface'),r=surface.getBoundingClientRect(),s=getComputedStyle(surface);return r.left===0&&r.width===innerWidth&&s.boxShadow==='none'&&s.borderRadius==='0px'})()"),'Maximized window retained floating shadow gutters');
+  await evaluate("document.body.dataset.windowMaximized='false'");
+
 
   if(file==='translation.html'){
    await evaluate("for(const fn of demoHandlers.get('translation-state')||[])fn({payload:{enabled:false,source:'zh',sourceVariant:'zh-Hans',direction:'zh-en'}})");
@@ -65,7 +71,9 @@ try{
   await evaluate("window.speechTextZoom.set(200);document.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-120,bubbles:true,cancelable:true}))");await sleep(110);assert.equal(await evaluate('window.speechTextZoom.get()'),200);
   await evaluate("window.speechTextZoom.set(100)");
   await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults(),style=S.preset('${file.replace('.html','')}','paper');style.immersiveDefault=true;value['${file.replace('.html','')}']=style;for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
-  await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});await screenshot('paper-immersive-'+file.replace('.html',''));await call('Emulation.setDefaultBackgroundColorOverride',{});
+  await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});const png=await screenshot('paper-immersive-'+file.replace('.html',''));
+  const pixels=await evaluate(`(async()=>{const picture=new Image();picture.src=${JSON.stringify('data:image/png;base64,'+png)};await picture.decode();const canvas=document.createElement('canvas');canvas.width=picture.width;canvas.height=picture.height;const ctx=canvas.getContext('2d');ctx.drawImage(picture,0,0);const top=ctx.getImageData(0,0,canvas.width,1).data;return {clearTop:Array.from({length:canvas.width},(_,x)=>top[x*4+3]).every(a=>a===0),edge:[...ctx.getImageData(6,Math.floor(canvas.height/2),1,1).data],inside:[...ctx.getImageData(7,Math.floor(canvas.height/2),1,1).data]}})()`);
+  assert(pixels.clearTop,'A horizontal stroke was drawn above the rounded surface: '+file);assert.deepEqual(pixels.edge,[222,211,185,255]);assert.deepEqual(pixels.inside,[255,250,240,255]);await call('Emulation.setDefaultBackgroundColorOverride',{});
   for(const opacity of [0,50]){
    await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults(),style=S.preset('${file.replace('.html','')}','paper');style.immersiveDefault=true;style.backgroundOpacity=0;style.borderOpacity=${opacity};value['${file.replace('.html','')}']=style;for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
    await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});await screenshot('border-'+opacity+'-'+file.replace('.html',''));await call('Emulation.setDefaultBackgroundColorOverride',{});
@@ -74,7 +82,8 @@ try{
   await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults();value['${file.replace('.html','')}']=S.preset('${file.replace('.html','')}','transparent');for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
   assert.equal(await evaluate('document.body.dataset.immersive'),'true');
   assert(await evaluate("(()=>{const rgba=x=>getComputedStyle(x).backgroundColor;return rgba(document.querySelector('.popup-surface'))==='rgba(255, 255, 255, 0)'&&[...document.querySelectorAll('.line,.translation,.row,.preview')].every(el=>rgba(el).endsWith(', 0)'))})()"));
-  await screenshot('transparent-'+file.replace('.html',''));
+  await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});const transparentPng=await screenshot('transparent-'+file.replace('.html',''));
+  assert(await evaluate(`(async()=>{const picture=new Image();picture.src=${JSON.stringify('data:image/png;base64,'+transparentPng)};await picture.decode();const canvas=document.createElement('canvas');canvas.width=picture.width;canvas.height=picture.height;const ctx=canvas.getContext('2d');ctx.drawImage(picture,0,0);const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;for(let x=0;x<canvas.width;x++)if(data[x*4+3]||data[((canvas.height-1)*canvas.width+x)*4+3])return false;for(let y=0;y<canvas.height;y++)if(data[(y*canvas.width)*4+3]||data[(y*canvas.width+canvas.width-1)*4+3])return false;return true})()`),'Fully transparent preset retained an edge: '+file);await call('Emulation.setDefaultBackgroundColorOverride',{});
   await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");assert.equal(await evaluate('document.body.dataset.immersive'),'false');
  }
  await load('index.html',960,700);

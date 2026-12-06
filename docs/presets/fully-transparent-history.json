@@ -1,0 +1,272 @@
+{
+  "format": "realtime-speech-popup-style",
+  "version": 2,
+  "name": "完全透明（无边框）",
+  "kind": "history",
+  "style": {
+    "toolbarVersion": 4,
+    "background": "#ffffff",
+    "backgroundOpacity": 0,
+    "border": "#dce5ef",
+    "borderOpacity": 0,
+    "shadow": false,
+    "showMetadata": false,
+    "immersiveDefault": true,
+    "immersiveScrollbars": false,
+    "textShadow": true,
+    "previewWidth": 850,
+    "source": {
+      "color": "#ffffff",
+      "opacity": 100,
+      "font": "",
+      "size": 14,
+      "background": "#ffffff",
+      "backgroundOpacity": 0,
+      "border": "#dce5ef",
+      "borderOpacity": 0
+    },
+    "target": {
+      "color": "#ffffff",
+      "opacity": 100,
+      "font": "",
+      "size": 14,
+      "background": "#f8fafc",
+      "backgroundOpacity": 0,
+      "border": "#dce5ef",
+      "borderOpacity": 0
+    },
+    "controls": [
+      {
+        "id": "drag",
+        "visible": true,
+        "width": 16,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "format",
+        "visible": true,
+        "width": 142,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "include-preview",
+        "visible": true,
+        "width": 110,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "history-bilingual",
+        "visible": true,
+        "width": 72,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "select-all",
+        "visible": true,
+        "width": 58,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "export",
+        "visible": true,
+        "width": 88,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "open-recordings",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "capture-toggle",
+        "visible": false,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "capture-pause",
+        "visible": false,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "model-load",
+        "visible": false,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "model-select",
+        "visible": false,
+        "width": 122,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "record-audio",
+        "visible": false,
+        "width": 74,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "auto-copy",
+        "visible": false,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "translation-open",
+        "visible": true,
+        "width": 32,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "metadata",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "font",
+        "visible": false,
+        "width": 104,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "immersive",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "settings",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "minimize",
+        "visible": true,
+        "width": 27,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "maximize",
+        "visible": true,
+        "width": 27,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "close",
+        "visible": true,
+        "width": 27,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      }
+    ]
+  }
+}

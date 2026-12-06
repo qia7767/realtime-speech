@@ -1,0 +1,228 @@
+{
+  "format": "realtime-speech-popup-style",
+  "version": 2,
+  "name": "完全透明（无边框）",
+  "kind": "transcript",
+  "style": {
+    "toolbarVersion": 4,
+    "background": "#ffffff",
+    "backgroundOpacity": 0,
+    "border": "#dce5ef",
+    "borderOpacity": 0,
+    "shadow": false,
+    "showMetadata": false,
+    "immersiveDefault": true,
+    "immersiveScrollbars": false,
+    "textShadow": true,
+    "previewWidth": 680,
+    "source": {
+      "color": "#ffffff",
+      "opacity": 100,
+      "font": "",
+      "size": 14,
+      "background": "#ffffff",
+      "backgroundOpacity": 0,
+      "border": "#dce5ef",
+      "borderOpacity": 0
+    },
+    "target": {
+      "color": "#ffffff",
+      "opacity": 100,
+      "font": "",
+      "size": 14,
+      "background": "#f8fafc",
+      "backgroundOpacity": 0,
+      "border": "#dce5ef",
+      "borderOpacity": 0
+    },
+    "controls": [
+      {
+        "id": "drag",
+        "visible": true,
+        "width": 16,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "capture-toggle",
+        "visible": true,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "capture-pause",
+        "visible": true,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "model-load",
+        "visible": true,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "model-select",
+        "visible": true,
+        "width": 122,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "record-audio",
+        "visible": true,
+        "width": 74,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "auto-copy",
+        "visible": true,
+        "width": 32,
+        "align": "left",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "bilingual",
+        "visible": true,
+        "width": 32,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "translation-open",
+        "visible": true,
+        "width": 32,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "metadata",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "font",
+        "visible": true,
+        "width": 76,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "immersive",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "settings",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "pin-window",
+        "visible": true,
+        "width": 28,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "minimize",
+        "visible": true,
+        "width": 27,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "maximize",
+        "visible": true,
+        "width": 27,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      },
+      {
+        "id": "close",
+        "visible": true,
+        "width": 27,
+        "align": "right",
+        "background": "#ffffff",
+        "backgroundOpacity": 0,
+        "border": "#ffffff",
+        "borderOpacity": 0,
+        "color": "#ffffff"
+      }
+    ]
+  }
+}
