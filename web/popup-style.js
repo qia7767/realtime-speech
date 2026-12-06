@@ -49,6 +49,7 @@
  }
  function mount(root,kind){
   if(root._speechControls)return root._speechControls;const doc=root.ownerDocument,bar=root.querySelector('.window-bar');if(!bar)return new Map();
+  if(!root.querySelector('.popup-surface')){const surface=doc.createElement('div');surface.className='popup-surface';for(const el of [...root.children])if(el.tagName!=='SCRIPT')surface.append(el);root.prepend(surface)}
   const map=new Map(),add=(id,el)=>{if(el){el.dataset.styleControl=id;map.set(id,el)}};
   const button=(id,label,svg)=>{const b=doc.createElement('button');b.type='button';b.className='popup-vector';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon(svg);add(id,b);return b};
   const grip=doc.createElement('span');grip.className='popup-drag-grip';grip.setAttribute('data-tauri-drag-region','');grip.title='拖动窗口';grip.innerHTML=icon('drag');add('drag',grip);root.querySelector('.drag-grip')?.remove();

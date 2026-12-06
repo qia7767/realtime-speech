@@ -59,7 +59,7 @@ fn minimum(label: &str) -> (f64, f64) {
         "translation" => (420., 300.),
         "history" => (540., 360.),
         "settings" => (620., 440.),
-        _ => (320., 240.),
+        _ => (520., 440.),
     }
 }
 // A saved physical origin plus logical content size survives DPI changes and monitor removal.
@@ -208,6 +208,7 @@ pub fn setup(app: &tauri::AppHandle) {
     }
 }
 pub fn restore(window: &tauri::WebviewWindow) {
+    crate::platform::prepare_popup_frame(window);
     let state = window.state::<WindowGeometry>();
     let saved = {
         let g = state.0.lock().unwrap();

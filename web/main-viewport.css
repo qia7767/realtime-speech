@@ -1,0 +1,41 @@
+/* Keep the window chrome fixed; only the device list and transcript scroll. */
+html:has(>body[data-primary=true]){height:100%;overflow:hidden}
+body[data-primary=true]{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body[data-primary=true]>main{flex:1 1 0;min-height:0;overflow:hidden}
+body[data-primary=true]>main>.source{display:grid;grid-template-columns:max-content 32px minmax(0,1fr);grid-template-rows:auto minmax(36px,1fr);gap:8px;flex:0 2 auto;min-height:0}
+body[data-primary=true]>main>.source>.source-list{grid-column:1/-1;min-height:36px;max-height:clamp(60px,22vh,160px)}
+body[data-primary=true]>main>.source:has(.source-list:empty){grid-template-rows:auto}
+body[data-primary=true]>main .source-list:empty{display:none}
+body[data-primary=true]>main>.transcript{flex:1 1 0;min-height:64px}
+body[data-primary=true] :is(.source-list,.transcript){scrollbar-width:thin;scrollbar-color:#bdc9d8 transparent;overscroll-behavior:contain}
+body[data-primary=true] :is(.source-list,.transcript)::-webkit-scrollbar{width:8px;height:8px}
+body[data-primary=true] :is(.source-list,.transcript)::-webkit-scrollbar-thumb{background:#bdc9d8;border:2px solid transparent;border-radius:8px;background-clip:padding-box}
+body[data-primary=true] :is(.source-list,.transcript)::-webkit-scrollbar-button{display:none}
+.time-select-wrap:has(.speech-select)::after{display:none}
+.time-select-wrap>.speech-select{width:112px;font-size:13px}
+html[lang=en] .time-select-wrap>.speech-select{width:150px}
+body .time-select-wrap .speech-select-trigger{height:30px}
+@media(max-height:620px),(max-width:650px){
+ body[data-primary=true]>main{margin:6px;padding:10px}
+ body[data-primary=true]>main>.source{grid-template-columns:max-content 28px minmax(0,1fr);gap:5px;min-height:28px;font-size:13px}
+ body[data-primary=true]>main>.source .refresh-button{width:28px;height:28px;padding:5px}
+ body[data-primary=true]>main>.source>.source-list{max-height:min(16vh,90px);gap:4px;padding:5px 7px;font-size:12px}
+ body[data-primary=true]>main>.language-settings{margin-top:6px;gap:8px;font-size:13px}
+ body[data-primary=true]>main>.language-settings .language-trigger{min-height:34px;padding:5px 9px}
+ body[data-primary=true]>main>.toolbar{gap:5px;margin:6px 0}
+ body[data-primary=true]>main>.toolbar>button{height:32px;padding:6px 9px;font-size:12px}
+ body[data-primary=true]>main>.toolbar>.capture-button{min-width:0;gap:6px}
+ body[data-primary=true]>main>.toolbar>.icon-action{width:32px;padding:6px}
+ body[data-primary=true]>main>.toolbar-options{gap:8px 12px;padding:4px 7px;margin-bottom:6px}
+ body[data-primary=true]>main>.toolbar-options :is(.auto,.time-control){font-size:12px;gap:6px;min-height:28px}
+ body[data-primary=true]>main>.toolbar-options .time-select-wrap>.speech-select{font-size:12px;width:104px}
+ html[lang=en] body[data-primary=true]>main>.toolbar-options .time-select-wrap>.speech-select{width:128px}
+ body[data-primary=true]>main>.toolbar-options .speech-select-trigger{height:28px;padding:0 7px}
+ body[data-primary=true]>main>.toolbar-options .record-button{height:28px;font-size:12px;padding:0 8px}
+ body[data-primary=true]>main>.toolbar-options .record-timer{font-size:12px;min-width:36px}
+ body[data-primary=true]>main>.toolbar-options .record-control{gap:5px}
+ body[data-primary=true]>main>.toolbar-options .switch{width:30px;height:18px}
+ body[data-primary=true]>main>.toolbar-options .switch::after{width:12px;height:12px}
+ body[data-primary=true]>main>.transcript{padding:6px}
+}
+@media(max-width:650px){body[data-primary=true]>main>.toolbar-options .time-control>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

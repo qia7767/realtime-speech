@@ -114,7 +114,7 @@ async fn open_popup_window(app:tauri::AppHandle,kind:String)->Result<(),String>{
 #[tauri::command]
 fn set_popup_shadow(window:tauri::WebviewWindow,shadow:bool)->Result<(),String>{
  if !["transcript","translation","history"].contains(&window.label()){return Err("此窗口不支持样式调整".into())}
- window.set_shadow(shadow).map_err(|e|e.to_string())
+ window.set_shadow(shadow).map_err(|e|e.to_string())?;platform::prepare_popup_frame(&window);Ok(())
 }
 
 fn app_directory() -> Result<std::path::PathBuf,String> {

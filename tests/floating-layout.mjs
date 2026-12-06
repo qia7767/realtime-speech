@@ -43,6 +43,8 @@ try{
   await evaluate("(()=>{const value=window.SpeechPopupStyle.defaults();for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()");
   if(file==='transcript.html')await evaluate("document.querySelector('#bilingual').click()");
   await screenshot(file.replace('.html',''));
+  assert(await evaluate("(()=>{const surface=document.querySelector('.popup-surface'),s=getComputedStyle(surface),b=getComputedStyle(document.body);return document.querySelectorAll('.popup-surface').length===1&&b.borderTopWidth==='0px'&&b.backgroundColor==='rgba(0, 0, 0, 0)'&&s.borderTopWidth==='1px'&&s.borderRadius==='9px'&&surface.getBoundingClientRect().width===innerWidth})()"),'Popup painted more than one outer frame');
+
   if(file==='translation.html'){
    await evaluate("for(const fn of demoHandlers.get('translation-state')||[])fn({payload:{enabled:false,source:'zh',sourceVariant:'zh-Hans',direction:'zh-en'}})");
    for(const id of ['translation-source','translation-target']){await evaluate(`document.querySelector('#${id}-trigger').click()`);assert(await evaluate(`(()=>{const menu=document.querySelector('#${id}-menu'),r=menu.getBoundingClientRect(),point=document.elementFromPoint(r.left+r.width/2,r.top+40);return !menu.hidden&&menu.contains(point)})()`),'Translation menu clipped: '+id);await evaluate(`document.querySelector('#${id}-trigger').click()`)}
@@ -62,13 +64,36 @@ try{
   assert.equal(await evaluate("window.speechTextZoom.get()"),110);
   await evaluate("window.speechTextZoom.set(200);document.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-120,bubbles:true,cancelable:true}))");await sleep(110);assert.equal(await evaluate('window.speechTextZoom.get()'),200);
   await evaluate("window.speechTextZoom.set(100)");
+  await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults(),style=S.preset('${file.replace('.html','')}','paper');style.immersiveDefault=true;value['${file.replace('.html','')}']=style;for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
+  await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});await screenshot('paper-immersive-'+file.replace('.html',''));await call('Emulation.setDefaultBackgroundColorOverride',{});
+  for(const opacity of [0,50]){
+   await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults(),style=S.preset('${file.replace('.html','')}','paper');style.immersiveDefault=true;style.backgroundOpacity=0;style.borderOpacity=${opacity};value['${file.replace('.html','')}']=style;for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
+   await call('Emulation.setDefaultBackgroundColorOverride',{color:{r:0,g:0,b:0,a:0}});await screenshot('border-'+opacity+'-'+file.replace('.html',''));await call('Emulation.setDefaultBackgroundColorOverride',{});
+  }
+
   await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults();value['${file.replace('.html','')}']=S.preset('${file.replace('.html','')}','transparent');for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
   assert.equal(await evaluate('document.body.dataset.immersive'),'true');
-  assert(await evaluate("(()=>{const rgba=x=>getComputedStyle(x).backgroundColor;return rgba(document.body)==='rgba(255, 255, 255, 0)'&&[...document.querySelectorAll('.line,.translation,.row,.preview')].every(el=>rgba(el).endsWith(', 0)'))})()"));
+  assert(await evaluate("(()=>{const rgba=x=>getComputedStyle(x).backgroundColor;return rgba(document.querySelector('.popup-surface'))==='rgba(255, 255, 255, 0)'&&[...document.querySelectorAll('.line,.translation,.row,.preview')].every(el=>rgba(el).endsWith(', 0)'))})()"));
   await screenshot('transparent-'+file.replace('.html',''));
   await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");assert.equal(await evaluate('document.body.dataset.immersive'),'false');
  }
- await load('index.html',960,760);await evaluate("document.querySelector('#open-settings').click()");
+ await load('index.html',960,700);
+ await evaluate("document.querySelector('#source').innerHTML='<div class=source-group>麦克风</div>'+Array.from({length:14},(_,i)=>'<label class=source-option><input type=checkbox><span>很长的音频设备名称 / Microphone array device '+i+'</span></label>').join('');document.querySelector('#transcript').innerHTML=Array.from({length:40},(_,i)=>'<div class=line>识别内容 '+i+'</div>').join('')");
+ for(const lang of ['zh-CN','zh-TW','en','ja'])for(const [width,height]of [[960,700],[960,620],[775,456],[650,560],[520,440]]){
+  await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await evaluate(`window.i18n.set('${lang}',false)`);await sleep(40);
+  const m=JSON.parse(await evaluate("JSON.stringify((()=>{const main=document.querySelector('body>main').getBoundingClientRect(),out=document.querySelector('#transcript'),r=out.getBoundingClientRect(),controls=[...document.querySelectorAll('body>main>.toolbar>button,body>main>.toolbar-options button,#language-trigger,#refresh,body>main>.toolbar-options>.auto,.window-controls>button')].filter(el=>el.getClientRects().length).map(el=>{const b=el.getBoundingClientRect();return {id:el.id,inside:b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,bottom:b.bottom}});return {width:innerWidth,height:innerHeight,lang:document.documentElement.lang,scrollHeight:document.documentElement.scrollHeight,scrollWidth:document.documentElement.scrollWidth,output:r.toJSON(),main:main.toJSON(),controls,source:document.querySelector('#source').getBoundingClientRect().toJSON(),outputScroll:out.scrollHeight}})())"));
+  assert(m.scrollHeight<=height+1&&m.scrollWidth<=width+1,JSON.stringify(m));assert(m.controls.every(c=>c.inside),JSON.stringify(m));assert(m.output.height>=64&&m.output.bottom<=m.main.bottom-9,JSON.stringify(m));assert(m.controls.every(c=>c.bottom<=m.output.top),JSON.stringify(m));assert(Math.abs(m.main.left-(width-m.main.right))<1&&Math.abs(height-m.main.bottom-6)<1,JSON.stringify(m));assert(m.outputScroll>m.output.height,JSON.stringify(m));reports.push(m);
+ }
+ await screenshot('main-compact');
+ await call('Emulation.setDeviceMetricsOverride',{width:960,height:760,deviceScaleFactor:1,mobile:false});await evaluate("window.i18n.set('zh-CN',false);document.querySelector('#open-settings').click()");
+ await evaluate("window.speechSettings.select('windows')");await sleep(180);
+ assert(await evaluate("(()=>{const host=document.querySelector('.appearance-preview-host'),r=host.getBoundingClientRect();return r.width>300&&r.height>80&&host.querySelector('iframe').contentDocument.querySelectorAll('.utterance').length===2})()"),'Preview disappeared after opening a previously hidden settings tab');
+ for(const language of ['en','zh-TW','ja','zh-CN']){
+  await evaluate(`window.speechSettings.select('recognition');window.i18n.set('${language}',false)`);await sleep(40);await evaluate("window.speechSettings.select('windows')");await sleep(100);
+  assert(await evaluate("(()=>{const host=document.querySelector('.appearance-preview-host'),r=host.getBoundingClientRect(),frame=host.querySelector('iframe');return r.width>300&&r.height>80&&frame.contentDocument.querySelectorAll('.popup-surface').length===1})()"),'Preview failed after language or tab switch: '+language);
+ }
+ await evaluate("window.speechSettings.select('recognition')");
+
  await screenshot('settings-recognition');
  for(const lang of['zh-CN','zh-TW','en','ja'])for(const page of['recognition','translation','windows','recording','general']){
   await evaluate(`window.i18n.set('${lang}',false);window.speechSettings.select('${page}')`);

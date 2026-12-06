@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix='speech-layout-',ignore_cleanup_errors=T
   if result.returncode:raise AssertionError((language,result.returncode,result.stderr[-1200:]))
   values=results.get(timeout=8)
   if language=='zh-small':
-   assert values['scrollWidth']<=values['width']+1 and values['outputHeight']>=180 and values['outputBottom']<=values['scrollHeight'],values
+   assert values['scrollWidth']<=values['width']+1 and values['scrollHeight']<=values['height']+1 and values['outputHeight']>=64 and values['outputBottom']<=values['height']-16,values
    print(language,values)
    continue
   assert values['width']>=900 and values['height']>620,values
