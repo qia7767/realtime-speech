@@ -52,5 +52,21 @@ window.SpeechWindowMessages={
  '窗口设置保存失败，修改尚未应用':['Could not save window settings. Changes have not been applied.','視窗設定儲存失敗，修改尚未套用','ウィンドウ設定を保存できませんでした。変更は未適用です。'],
  '保存窗口设置超时，请重试':['Saving window settings timed out. Please try again.','儲存視窗設定逾時，請重試','設定の保存がタイムアウトしました。再試行してください。'],
  '文字缩放与关闭行为':['Text scaling and close behavior','文字縮放與關閉行為','文字倍率と閉じる動作'],
- '导出格式':['Export format','匯出格式','出力形式']
+ '导出格式':['Export format','匯出格式','出力形式'],
+ '识别模型':['Recognition model','辨識模型','認識モデル'],
+ '录音已待命':['Recording armed','錄音已待命','録音待機中'],
+ '开启自动复制原文':['Enable transcript auto-copy','開啟自動複製原文','原文の自動コピーを有効にする'],
+ '关闭自动复制原文':['Disable transcript auto-copy','關閉自動複製原文','原文の自動コピーを無効にする'],
+ '已开启自动复制原文':['Transcript auto-copy enabled','已開啟自動複製原文','原文の自動コピーを有効にしました'],
+ '已关闭自动复制原文':['Transcript auto-copy disabled','已關閉自動複製原文','原文の自動コピーを無効にしました'],
+ '录音已启用':['Recording enabled','錄音已啟用','録音を有効にしました'],
+ '录音已关闭':['Recording disabled','錄音已關閉','録音を無効にしました'],
+ '模型设置已更新':['Model settings updated','模型設定已更新','モデル設定を更新しました'],
+ '暂停状态已更新':['Pause state updated','暫停狀態已更新','一時停止の状態を更新しました'],
+ '状态已更新':['State updated','狀態已更新','状態を更新しました'],
+ '操作超时，请重试':['Operation timed out. Please try again.','操作逾時，請重試','操作がタイムアウトしました。再試行してください。'],
+ '当前状态下无法执行此操作':['This action is unavailable in the current state','目前狀態下無法執行此操作','現在の状態ではこの操作を実行できません'],
+ '模型选项无效':['Invalid model option','模型選項無效','モデルの選択が無効です'],
+ '操作无效':['Invalid action','操作無效','無効な操作です'],
+ '请先选择具体的语音语言':['Choose a specific spoken language first','請先選擇具體的語音語言','先に音声の言語を指定してください']
 };

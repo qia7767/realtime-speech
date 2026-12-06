@@ -1,0 +1,13 @@
+// Pointer capture works in Tauri even when native file-drop handling consumes HTML DnD.
+(function(){
+ window.SpeechPointerSort={bind(handle,{row,onDrop,onStep}){
+  let drag=null;
+  const clear=()=>row.parentElement?.querySelectorAll('.sort-before,.sort-after').forEach(el=>el.classList.remove('sort-before','sort-after'));
+  function finish(event,cancel=false){if(!drag||(event.pointerId!==undefined&&event.pointerId!==drag.id))return;const value=drag;drag=null;clear();row.classList.remove('sort-dragging');value.ghost?.remove();document.body.classList.remove('sort-active');window.removeEventListener('keydown',escape);if(handle.hasPointerCapture?.(value.id))handle.releasePointerCapture(value.id);if(!cancel&&value.active&&value.target)onDrop(value.target,value.after)}
+  const escape=event=>{if(event.key==='Escape'){event.preventDefault();finish(event,true)}};
+  handle.addEventListener('pointerdown',event=>{if(handle.disabled||event.button!==0)return;event.preventDefault();event.stopPropagation();drag={id:event.pointerId,x:event.clientX,y:event.clientY,target:null,active:false};handle.setPointerCapture(event.pointerId);window.addEventListener('keydown',escape)});
+  handle.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;if(!drag.active&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<4)return;event.preventDefault();if(!drag.active){drag.active=true;row.classList.add('sort-dragging');document.body.classList.add('sort-active');drag.ghost=document.createElement('div');drag.ghost.className='sort-ghost';drag.ghost.textContent=row.dataset.dragLabel;document.body.append(drag.ghost)}drag.ghost.style.left=event.clientX+12+'px';drag.ghost.style.top=event.clientY+12+'px';clear();const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('tr[data-control]');drag.target=target&&target!==row&&target.parentElement===row.parentElement&&target.dataset.control!=='close'?target:null;if(drag.target){const rect=target.getBoundingClientRect();drag.after=event.clientY>rect.top+rect.height/2;target.classList.add(drag.after?'sort-after':'sort-before')}const scroller=row.closest('.modal-body');if(scroller){const rect=scroller.getBoundingClientRect();if(event.clientY<rect.top+30)scroller.scrollTop-=18;else if(event.clientY>rect.bottom-30)scroller.scrollTop+=18}});
+  handle.addEventListener('pointerup',event=>finish(event));handle.addEventListener('pointercancel',event=>finish(event,true));handle.addEventListener('lostpointercapture',event=>finish(event,true));
+  handle.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();onStep(event.key==='ArrowUp'?-1:1)}});
+ }};
+})();
