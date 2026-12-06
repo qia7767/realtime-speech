@@ -20,7 +20,7 @@
  }
  minimize.onclick=()=>run(minimize,()=>native.minimize());
  maximize.onclick=()=>run(maximize,()=>native.toggleMaximize());
- close.onclick=()=>run(close,()=>native.close());
+ close.onclick=()=>run(close,async()=>{window.speechTextZoom?.flush();if(window.beforeWindowClose&&await window.beforeWindowClose()===false)return;await native.close()});
  native.onResized(refresh).catch(error=>console.warn('Window resize listener unavailable',error));
  window.addEventListener('ui-language-changed',refresh);refresh();
 })();

@@ -4,8 +4,14 @@ let running=false, finishing=false, active=false, paused=false, pausePending=fal
 let warmState='unloaded',warmToken=0,recordArmed=false,recordElapsed=0,recordStartedAt=null,recordClock=null;const recordingSources=new Set();
 let popupStyles=window.SpeechPopupStyle?.defaults()||{},popupStylePresets=[];
 window.getPopupStyles=()=>({styles:popupStyles,presets:popupStylePresets});
-window.setPopupStyles=(value,presets,refresh=false)=>{popupStyles=window.SpeechPopupStyle?.clean(value)||value;popupStylePresets=window.SpeechPopupStyle?.cleanPresets(presets)||[];if(refresh)window.popupStyleEditor?.read(popupStyles,popupStylePresets);emit('popup-style',popupStyles).catch(()=>{});scheduleSettingsSave();};
-if(window.popupStyleEditor)window.popupStyleEditor.onChange=(value,presets)=>window.setPopupStyles(value,presets);
+window.setPopupStyles=async(value,presets,refresh=false,expected)=>{
+ if(!settingsReady)throw new Error('配置尚未就绪，请稍后重试');
+ if(expected&&expected!==JSON.stringify({styles:popupStyles,presets:popupStylePresets}))throw new Error('窗口设置已在另一窗口更新，请取消修改后重试');
+ const previous={styles:popupStyles,presets:popupStylePresets};popupStyles=window.SpeechPopupStyle.clean(value);popupStylePresets=window.SpeechPopupStyle.cleanPresets(presets);
+ const saved=await scheduleSettingsSave(true);if(saved===false){popupStyles=previous.styles;popupStylePresets=previous.presets;throw new Error('窗口设置保存失败，修改尚未应用')}
+ emit('popup-style',popupStyles).catch(()=>{});if(refresh)window.popupStyleEditor?.read(popupStyles,popupStylePresets);window.settingsBridge?.sync();
+};
+if(window.popupStyleEditor)window.popupStyleEditor.onChange=(value,presets,expected)=>window.setPopupStyles(value,presets,false,expected);
 listen('popup-style-request',()=>emit('popup-style',popupStyles)).catch(()=>{});
 const textScales={main:100,popout:100,translation:100,history:100};
 function setActionLabel(button,label){const text=button.querySelector?.('.button-label')||button;text.textContent=label;button.title=label;button.setAttribute('aria-label',label)}
@@ -70,11 +76,12 @@ listen('tray-window-opened',event=>{if(event.payload==='transcript'){if(!overlay
 function setStatus(message){const level=/失败|错误|无法|不可用|断开|丢弃|超时/.test(message)?'error':/开始识别|已停止|已复制|已就绪/.test(message)?'success':'info';addLog(message,level);window.notifyUser(message,{level});}
 const settingsDialog=document.querySelector('#settings-dialog'),helpDialog=document.querySelector('#help-dialog');
 document.querySelector('#open-settings').onclick=()=>settingsDialog.showModal();
-document.querySelector('#close-settings').onclick=()=>settingsDialog.close();
+document.querySelector('#close-settings').onclick=()=>{if(!window.popupStyleEditor?.isDirty())settingsDialog.close();else window.popupStyleEditor.beforeClose().then(ok=>{if(ok)settingsDialog.close()})};
+settingsDialog.addEventListener('cancel',async e=>{if(window.popupStyleEditor?.isDirty?.()){e.preventDefault();if(await (window.popupStyleEditor?.beforeClose?.()??true))settingsDialog.close()}});
 document.querySelector('#open-help').onclick=()=>helpDialog.showModal();
 document.querySelector('#close-help').onclick=()=>helpDialog.close();
 listen('tray-panel',event=>{const dialog=event.payload==='settings'?settingsDialog:event.payload==='help'?helpDialog:null;if(dialog&&!dialog.open)dialog.showModal()}).catch(()=>{});
-for(const dialog of [settingsDialog,helpDialog])dialog.addEventListener('dblclick',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){event.preventDefault();dialog.close()}});
+for(const dialog of [settingsDialog,helpDialog])dialog.addEventListener('dblclick',async event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){event.preventDefault();if(dialog!==settingsDialog||!window.popupStyleEditor?.isDirty())dialog.close();else if(await window.popupStyleEditor.beforeClose())dialog.close()}});
 document.querySelector('#open-log').onclick=()=>{renderLog();logDialog.showModal()};
 document.querySelector('#close-log').onclick=()=>logDialog.close();
 window.clearRuntimeLog=()=>{logEntries.length=0;renderLog();window.notifyUser('运行日志已清空',{level:'success'})};
@@ -139,7 +146,7 @@ presetSelect.onchange=()=>{if(presetSelect.value){context.value=presetSelect.val
 document.querySelector('#save-preset').onclick=()=>{const text=context.value.trim();if(!text){setStatus('请先填写提示词');return}if(!contextPresets.includes(text)){if(contextPresets.length>=30){setStatus('最多保存 30 条提示词');return}contextPresets.push(text)}renderPresets();presetSelect.value=text;scheduleSettingsSave();setStatus('提示词已保存')};
 document.querySelector('#delete-preset').onclick=()=>{if(!presetSelect.value){setStatus('请先选择提示词');return}contextPresets=contextPresets.filter(x=>x!==presetSelect.value);renderPresets();scheduleSettingsSave();setStatus('提示词已删除')};
 context.addEventListener('input',updateContextCount);updateContextCount();renderPresets();
-function scheduleSettingsSave(immediate=false){window.settingsBridge?.sync();if(!settingsReady)return;clearTimeout(settingsSaveTimer);const write=()=>{saveModelSettings();const settings={version:1,language:language.value,model:model.value,modelSettings,context:context.value,timeMode:timeMode.value,autoCopy:!!auto.checked,recordAudio:recordArmed,keepModel:!!keepModel.checked,recordRoot:recordRoot.value,textScales:{...textScales},popupStyles,popupStylePresets,sources:selectedSources().map(({kind,id})=>({kind,id})),translationDirection,translationParallelism:translationParallelism?.value||'auto',closeBehavior:closeBehavior?.value||'exit',contextPresets,uiLanguage:document.querySelector('#ui-language').value};settingsWrite=settingsWrite.then(()=>invoke('save_settings',{settings})).catch(e=>{setStatus('保存配置失败：'+e)});};if(immediate===true){write();return settingsWrite}settingsSaveTimer=setTimeout(write,400)}
+function scheduleSettingsSave(immediate=false){window.settingsBridge?.sync();if(!settingsReady)return;clearTimeout(settingsSaveTimer);const write=()=>{saveModelSettings();const settings={version:1,language:language.value,model:model.value,modelSettings,context:context.value,timeMode:timeMode.value,autoCopy:!!auto.checked,recordAudio:recordArmed,keepModel:!!keepModel.checked,recordRoot:recordRoot.value,textScales:{...textScales},popupStyles,popupStylePresets,sources:selectedSources().map(({kind,id})=>({kind,id})),translationDirection,translationParallelism:translationParallelism?.value||'auto',closeBehavior:closeBehavior?.value||'exit',contextPresets,uiLanguage:document.querySelector('#ui-language').value};settingsWrite=settingsWrite.then(()=>invoke('save_settings',{settings})).catch(e=>{setStatus('保存配置失败：'+e);return false});};if(immediate===true){write();return settingsWrite}settingsSaveTimer=setTimeout(write,400)}
 function restoreSettings(settings){
  if(!settings||typeof settings!=='object')return;
  popupStyles=window.SpeechPopupStyle?.clean(settings.popupStyles)||{};popupStylePresets=window.SpeechPopupStyle?.cleanPresets(settings.popupStylePresets)||[];window.popupStyleEditor?.read(popupStyles,popupStylePresets);emit('popup-style',popupStyles).catch(()=>{});
@@ -163,3 +170,6 @@ context.addEventListener('input',scheduleSettingsSave);
 document.querySelector('#ui-language').addEventListener('change',()=>window.i18n?.set(document.querySelector('#ui-language').value));
 closeBehavior?.addEventListener('change',async()=>{const requested=closeBehavior.value;closeBehavior.disabled=true;try{await invoke('set_close_behavior',{behavior:requested});appliedCloseBehavior=requested;scheduleSettingsSave(true)}catch(error){closeBehavior.value=appliedCloseBehavior;setStatus('托盘设置失败：'+error)}finally{closeBehavior.disabled=false}});
 (async()=>{let loaded=false;try{restoreSettings(await invoke('load_settings'));loaded=true}catch(e){setStatus('读取配置失败：'+e)}await loadDevices();settingsReady=loaded;if(loaded)scheduleSettingsSave()})();
+
+listen('text-scale-change',event=>{const v=event.payload;if(v&&Object.hasOwn(scaleControls,v.key)&&Number.isFinite(v.value)&&v.value>=70&&v.value<=200)setTextScale(v.key,v.value)}).catch(()=>{});
+listen('popup-metadata-change',event=>{const v=event.payload;if(!settingsReady||!window.SpeechPopupStyle.kinds.includes(v?.kind)||typeof v.visible!=='boolean')return;const next=window.SpeechPopupStyle.clean(popupStyles);next[v.kind].showMetadata=v.visible;window.setPopupStyles(next,popupStylePresets,true).catch(e=>setStatus(String(e)))}).catch(()=>{});

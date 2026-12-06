@@ -47,4 +47,5 @@
 #settings-dialog #record-root{min-width:0;background:#f8fafc}
 #settings-dialog .prompt-settings.lockable{margin-top:10px}
 #settings-dialog #detach-settings{flex:none;width:30px;height:30px;padding:6px}
+#settings-dialog[data-page=windows]{width:min(1180px,calc(100vw - 32px));height:min(760px,calc(100vh - 40px))}
 @media(max-width:520px){#settings-dialog .settings-grid{grid-template-columns:1fr}.settings-tabs{gap:0;margin:0 14px}.settings-tab{font-size:12px;padding:9px 10px}#settings-dialog>.modal-body{padding:14px 10px 16px}#settings-dialog .scale-row{grid-template-columns:1fr;gap:5px}#settings-dialog .ui-language-picker{flex:1;min-width:180px}#settings-dialog .settings>select{flex:1;min-width:120px}}

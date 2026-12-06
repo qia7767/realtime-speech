@@ -25,6 +25,7 @@ try{
  const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
  const evaluate=async expression=>{const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description);return result.result.value};
  await call('Runtime.enable');
+ await call('Emulation.setFocusEmulationEnabled',{enabled:true});
  const sample={textScales:{main:100,popout:100,translation:100,history:100},lines:[{key:'demo:1',time:'12:30:03',source:'麦克风 · 示例设备',text:'你好，欢迎使用实时语音识别。',translation:'Hello, welcome to Realtime Speech.',translation_direction:'zh-en'},{key:'demo:2',time:'12:30:08',source:'系统声音 · 示例设备',text:'点击这一行即可复制，也可以选择需要的文字。',translation:'Click a line to copy it, or select just the text you need.',translation_direction:'zh-en'}],previews:[{key:'demo:3',time:'12:30:12',source:'麦克风 · 示例设备',text:'新的语音正在形成预览',translation:'New speech is appearing in the preview',translation_direction:'zh-en'}]};
  const bootstrap=`<script>window.demoHandlers=new Map();window.demoCalls=[];window.__TAURI__={core:{invoke:async(name,args)=>{demoCalls.push({name,args});return name==='list_sources'?{devices:[{id:'demo-mic',kind:'microphone',name:'示例麦克风'}],cuda_available:false}:name==='load_settings'?{uiLanguage:'zh-CN',timeMode:'clock'}:{};}},event:{listen:async(name,fn)=>{const list=demoHandlers.get(name)||[];list.push(fn);demoHandlers.set(name,list);return()=>{}},emit:async(name,payload)=>{if(name==='transcript-request'||name==='translation-request'){for(const fn of demoHandlers.get('translation-state')||[])fn({payload:{enabled:true,source:'zh',sourceVariant:'zh-Hans',direction:'zh-en'}});for(const fn of demoHandlers.get('transcript-sync')||[])fn({payload:${JSON.stringify(sample)}});}else for(const fn of demoHandlers.get(name)||[])fn({payload})}}};</script>`;
  const reports=[];
@@ -42,18 +43,35 @@ try{
   await evaluate("(()=>{const value=window.SpeechPopupStyle.defaults();for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()");
   if(file==='transcript.html')await evaluate("document.querySelector('#bilingual').click()");
   await screenshot(file.replace('.html',''));
+  if(file==='translation.html'){
+   await evaluate("for(const fn of demoHandlers.get('translation-state')||[])fn({payload:{enabled:false,source:'zh',sourceVariant:'zh-Hans',direction:'zh-en'}})");
+   for(const id of ['translation-source','translation-target']){await evaluate(`document.querySelector('#${id}-trigger').click()`);assert(await evaluate(`(()=>{const menu=document.querySelector('#${id}-menu'),r=menu.getBoundingClientRect(),point=document.elementFromPoint(r.left+r.width/2,r.top+40);return !menu.hidden&&menu.contains(point)})()`),'Translation menu clipped: '+id);await evaluate(`document.querySelector('#${id}-trigger').click()`)}
+  }
   for(const lang of['zh-CN','zh-TW','en','ja'])for(const [w,h,scale]of[[width,height,100],[file==='transcript.html'?320:file==='translation.html'?420:540,320,200]]){
    await call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
    await evaluate(`(()=>{window.i18n.set('${lang}',false);const box=document.querySelector('#results,#records');box.style.setProperty('--transcript-scale',${scale/100});box.style.setProperty('--translation-scale',${scale/100});box.style.setProperty('--history-scale',${scale/100});})()`);
-   const data=await evaluate(`JSON.stringify({page:'${file}',lang:document.documentElement.lang,width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('.window-actions button,.actions button')].filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {id:el.id,inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}}),reading:document.querySelector('#results,#records').getBoundingClientRect().toJSON()})`);
+   const data=await evaluate(`JSON.stringify({page:'${file}',lang:document.documentElement.lang,width:innerWidth,scroll:document.documentElement.scrollWidth,controls:[...document.querySelectorAll('.popup-toolbar button')].filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {id:el.id,inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}}),reading:document.querySelector('#results,#records').getBoundingClientRect().toJSON()})`);
    const m=JSON.parse(data);assert(m.scroll<=m.width+1,JSON.stringify(m));assert(m.controls.every(x=>x.inside),JSON.stringify(m));assert(m.reading.height>=80&&m.reading.bottom<=h,JSON.stringify(m));reports.push(m);
   }
+  await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await evaluate("window.i18n.set('zh-CN',false);document.querySelector('[data-style-control=metadata]').click()");
+  assert.equal(await evaluate("document.body.dataset.showMetadata"),'false');
+  assert(await evaluate("[...document.querySelectorAll('.time,.source,.meta,.preview-meta')].every(el=>getComputedStyle(el).display==='none')"));
+  await evaluate("window.speechTextZoom.set(100);window.speechTextZoom.flush();document.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-120,bubbles:true,cancelable:true}))");await sleep(110);
+  assert.equal(await evaluate("window.speechTextZoom.get()"),110);
+  await evaluate("window.speechTextZoom.set(200);document.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-120,bubbles:true,cancelable:true}))");await sleep(110);assert.equal(await evaluate('window.speechTextZoom.get()'),200);
+  await evaluate("window.speechTextZoom.set(100)");
+  await evaluate(`(()=>{const S=window.SpeechPopupStyle,value=S.defaults();value['${file.replace('.html','')}']=S.preset('${file.replace('.html','')}','transparent');for(const fn of demoHandlers.get('popup-style')||[])fn({payload:value})})()`);
+  assert.equal(await evaluate('document.body.dataset.immersive'),'true');
+  assert(await evaluate("(()=>{const rgba=x=>getComputedStyle(x).backgroundColor;return rgba(document.body)==='rgba(255, 255, 255, 0)'&&[...document.querySelectorAll('.line,.translation,.row,.preview')].every(el=>rgba(el).endsWith(', 0)'))})()"));
+  await screenshot('transparent-'+file.replace('.html',''));
+  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");assert.equal(await evaluate('document.body.dataset.immersive'),'false');
  }
  await load('index.html',960,760);await evaluate("document.querySelector('#open-settings').click()");
  await screenshot('settings-recognition');
  for(const lang of['zh-CN','zh-TW','en','ja'])for(const page of['recognition','translation','windows','recording','general']){
   await evaluate(`window.i18n.set('${lang}',false);window.speechSettings.select('${page}')`);
-  const m=await evaluate(`JSON.stringify({lang:document.documentElement.lang,page:'${page}',active:[...document.querySelectorAll('.settings-tab[aria-selected=true]')].map(x=>x.dataset.settingsPage),panels:[...document.querySelectorAll('.settings-panel')].filter(x=>!x.hidden).map(x=>x.id),visible:[...document.querySelectorAll('#settings-panel-${page} input,#settings-panel-${page} select')].filter(x=>!x.hidden&&x.getClientRects().length).every(x=>{const r=x.getBoundingClientRect(),body=document.querySelector('#settings-dialog .modal-body').getBoundingClientRect();return r.left>=body.left&&r.right<=body.right+1})})`);
+  const m=await evaluate(`JSON.stringify({lang:document.documentElement.lang,page:'${page}',active:[...document.querySelectorAll('.settings-tab[aria-selected=true]')].map(x=>x.dataset.settingsPage),panels:[...document.querySelectorAll('.settings-panel')].filter(x=>!x.hidden).map(x=>x.id),visible:[...document.querySelectorAll('#settings-panel-${page} input,#settings-panel-${page} select')].filter(x=>!x.hidden&&x.getClientRects().length&&!x.closest('.appearance-table-host')).every(x=>{const r=x.getBoundingClientRect(),body=document.querySelector('#settings-dialog .modal-body').getBoundingClientRect();return r.left>=body.left&&r.right<=body.right+1})})`);
   const r=JSON.parse(m);assert.deepEqual(r.active,[page]);assert.deepEqual(r.panels,['settings-panel-'+page]);assert(r.visible,m);reports.push(r);
  }
  await evaluate("window.i18n.set('zh-CN',false);window.speechSettings.select('windows')");await screenshot('settings-windows');

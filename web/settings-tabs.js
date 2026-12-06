@@ -6,6 +6,8 @@
   const selected=tabs.find(tab=>tab.dataset.settingsPage===page);if(!selected)return;
   for(const tab of tabs){const active=tab===selected;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;document.getElementById(tab.getAttribute('aria-controls')).hidden=!active}
   body.scrollTop=0;
+  dialog.dataset.page=page;
+  dialog.dispatchEvent(new CustomEvent('settings-page-changed',{detail:page}));
   if(focus){selected.focus();selected.scrollIntoView({block:'nearest',inline:'nearest'})}
  }
  tabs.forEach((tab,index)=>{

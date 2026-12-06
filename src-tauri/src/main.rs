@@ -7,6 +7,7 @@ mod process_guard;
 mod platform;
 use platform::BackgroundCommand;
 mod desktop;
+mod font_families;
 use std::{io::{BufRead,BufReader,Write},process::{Child,Command,Stdio},sync::Mutex};
 use tauri::{Emitter,Manager,State};
 struct ManagedProcesses { job:Result<process_guard::ProcessJob,String>, closing:std::sync::atomic::AtomicBool }
@@ -92,11 +93,22 @@ async fn toggle_translation(app:tauri::AppHandle) -> Result<bool,String> {
 }
 
 #[tauri::command]
-async fn open_settings_window(app:tauri::AppHandle,page:String)->Result<(),String>{
+async fn open_settings_window(app:tauri::AppHandle,page:String,kind:Option<String>)->Result<(),String>{
  if !["recognition","translation","windows","recording","general"].contains(&page.as_str()){return Err("设置页面无效".into())}
- if let Some(window)=app.get_webview_window("settings") {window.show().map_err(|e|e.to_string())?;window.unminimize().map_err(|e|e.to_string())?;window.set_focus().map_err(|e|e.to_string())?;window.emit("settings-page",page).map_err(|e|e.to_string())?;}else{
-  tauri::WebviewWindowBuilder::new(&app,"settings",tauri::WebviewUrl::App(format!("settings.html?page={page}").into())).title("设置").theme(Some(tauri::Theme::Light)).decorations(false).shadow(true).inner_size(1020.0,760.0).min_inner_size(620.0,440.0).build().map_err(|e|e.to_string())?;
+ let kind=kind.filter(|k|["transcript","translation","history"].contains(&k.as_str())).unwrap_or_else(||"transcript".into());
+ if let Some(window)=app.get_webview_window("settings") {window.show().map_err(|e|e.to_string())?;window.unminimize().map_err(|e|e.to_string())?;window.set_focus().map_err(|e|e.to_string())?;window.emit("settings-page",page).map_err(|e|e.to_string())?;window.emit("settings-kind",kind).map_err(|e|e.to_string())?;}else{
+  tauri::WebviewWindowBuilder::new(&app,"settings",tauri::WebviewUrl::App(format!("settings.html?page={page}&kind={kind}").into())).title("设置").theme(Some(tauri::Theme::Light)).decorations(false).shadow(true).inner_size(1240.0,820.0).min_inner_size(620.0,440.0).build().map_err(|e|e.to_string())?;
  }Ok(())
+}
+#[tauri::command]
+fn close_settings_window(window:tauri::WebviewWindow)->Result<(),String>{if window.label()!="settings"{return Err("设置窗口无效".into())}window.destroy().map_err(|e|e.to_string())}
+#[tauri::command]
+async fn list_fonts()->Result<Vec<String>,String>{tauri::async_runtime::spawn_blocking(font_families::installed).await.map_err(|e|e.to_string())}
+#[tauri::command]
+async fn open_popup_window(app:tauri::AppHandle,kind:String)->Result<(),String>{
+ if !["transcript","translation","history"].contains(&kind.as_str()){return Err("小窗类型无效".into())}
+ if let Some(window)=app.get_webview_window(&kind){window.show().map_err(|e|e.to_string())?;window.unminimize().map_err(|e|e.to_string())?;window.set_focus().map_err(|e|e.to_string())?;}else{match kind.as_str(){"transcript"=>toggle_transcript(app.clone()).await?,"translation"=>toggle_translation(app.clone()).await?,_=>toggle_history(app.clone()).await?};}
+ app.emit_to("main","tray-window-opened",kind).map_err(|e|e.to_string())?;Ok(())
 }
 #[tauri::command]
 fn set_popup_shadow(window:tauri::WebviewWindow,shadow:bool)->Result<(),String>{
@@ -117,7 +129,7 @@ fn load_settings() -> Result<serde_json::Value,String> {
  let path=dir.join("app-config.json");
  if !path.exists(){return Ok(serde_json::json!({}));}
  let data=std::fs::read(&path).map_err(|e|format!("读取配置失败：{e}"))?;
- if data.len()>65536{return Err("配置文件过大".into());}
+ if data.len()>262144{return Err("配置文件过大".into());}
  let value:serde_json::Value=serde_json::from_slice(&data).map_err(|e|format!("配置文件格式错误：{e}"))?;
  if !value.is_object(){return Err("配置文件格式错误".into());} Ok(value)
 }
@@ -126,7 +138,7 @@ fn save_settings(app:tauri::AppHandle,settings:serde_json::Value) -> Result<(),S
  if !settings.is_object(){return Err("配置无效".into());}
  if !["exit","tray"].contains(&settings["closeBehavior"].as_str().unwrap_or("exit")){return Err("关闭窗口行为无效".into())}
  let content=serde_json::to_vec_pretty(&settings).map_err(|e|e.to_string())?;
- if content.len()>65536{return Err("配置过大".into());}
+ if content.len()>262144{return Err("配置过大".into());}
  static NEXT:std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);
  let dir=app_directory()?;let path=dir.join("app-config.json");
  let suffix=NEXT.fetch_add(1,std::sync::atomic::Ordering::Relaxed);
@@ -296,7 +308,7 @@ async fn save_export(content:String,format:String,kind:Option<String>) -> Result
   let export_dir=app_directory()?.join("exports");
   std::fs::create_dir_all(&export_dir).map_err(|e|format!("无法创建导出目录：{e}"))?;
   let (label,extension)=if format=="json" {("JSON 文件","json")} else {("文本文件","txt")};
-  let (title,name)=if kind.as_deref()==Some("translation") {("导出译文","翻译记录")} else {("导出识别记录","语音识别记录")};
+  let (title,name)=match kind.as_deref(){Some("translation")=>("导出译文","翻译记录"),Some("style")=>("导出样式","窗口样式"),_=>("导出识别记录","语音识别记录")};
   let path=rfd::FileDialog::new().set_directory(export_dir).set_title(title).set_file_name(format!("{name}.{extension}")).add_filter(label,&[extension]).save_file();
   match path { Some(path)=> {write_export_file(&path,&content,format=="txt").map_err(|e|format!("保存失败：{e}"))?;Ok(Some(path.to_string_lossy().into_owned()))}, None=>Ok(None) }
  }).await.map_err(|e|e.to_string())?
@@ -326,6 +338,7 @@ async fn copy_text(app:tauri::AppHandle,text:String) -> Result<(),String> {
 
 fn handle_window_event(w:&tauri::Window,e:&tauri::WindowEvent){
    if let tauri::WindowEvent::CloseRequested{api,..}=e {
+    if w.label()=="settings"&&!w.state::<ManagedProcesses>().closing.load(std::sync::atomic::Ordering::SeqCst){api.prevent_close();let _=w.emit("settings-close-request",());}
     if w.label()=="main" {api.prevent_close();if desktop::should_hide(w.app_handle())&&!w.state::<ManagedProcesses>().closing.load(std::sync::atomic::Ordering::SeqCst){if let Err(error)=w.hide(){let _=w.app_handle().emit("tray-error",error.to_string());}}else{begin_shutdown(w.app_handle().clone());}}
    }
    if let tauri::WindowEvent::Destroyed=e {
@@ -351,7 +364,7 @@ fn app_builder()->tauri::Builder<tauri::Wry>{
   .manage(WarmWorker(Mutex::new(None)))
   .manage(TranslatorWorker([Mutex::new(None),Mutex::new(None),Mutex::new(None),Mutex::new(None)]))
   .setup(|app|{desktop::setup(app)?;Ok(())})
-  .invoke_handler(tauri::generate_handler![load_settings,save_settings,set_close_behavior,load_model,unload_model,list_sources,start,request_stop,set_recognition_paused,set_audio_sources,set_recording,choose_recording_folder,open_recordings,cleanup,copy_text,toggle_transcript,toggle_history,toggle_translation,set_window_pin,set_popup_shadow,open_settings_window,translate_text,save_export])
+  .invoke_handler(tauri::generate_handler![load_settings,save_settings,set_close_behavior,load_model,unload_model,list_sources,start,request_stop,set_recognition_paused,set_audio_sources,set_recording,choose_recording_folder,open_recordings,cleanup,copy_text,toggle_transcript,toggle_history,toggle_translation,set_window_pin,set_popup_shadow,open_settings_window,close_settings_window,open_popup_window,list_fonts,translate_text,save_export])
   .on_window_event(handle_window_event)
 }
 fn main(){app_builder().run(tauri::generate_context!()).expect("启动失败");
