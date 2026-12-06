@@ -1,1 +1,15 @@
-{"identifier":"main-window","description":"主窗口及文字窗口的基本事件权限","windows":["main","transcript","history","translation"],"permissions":["core:default","core:window:allow-set-title"]}
+{
+  "identifier": "main-window",
+  "description": "主窗口及文字窗口的基本事件权限",
+  "windows": [
+    "main",
+    "transcript",
+    "history",
+    "translation",
+    "settings"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-title"
+  ]
+}

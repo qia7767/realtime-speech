@@ -3,7 +3,8 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
-    "build": "tauri build --no-bundle"
+    "build": "tauri build --no-bundle",
+    "prebuild": "node tools/build-settings.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

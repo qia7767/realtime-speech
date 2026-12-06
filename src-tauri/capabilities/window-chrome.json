@@ -1,7 +1,7 @@
 {
   "identifier": "floating-window-controls",
   "description": "主窗口及各个小窗的紧凑标题栏操作",
-  "windows": ["main", "transcript", "translation", "history"],
+  "windows": ["main", "transcript", "translation", "history", "settings"],
   "permissions": [
     "core:window:allow-minimize",
     "core:window:allow-toggle-maximize",

@@ -18,6 +18,33 @@
  Object.assign(en,{'复制':'Copy','预览间隔（秒）':'Preview interval (seconds)','预览间隔需介于 0.5 至 20 秒，且最多一位小数':'Preview interval must be 0.5–20 seconds with at most one decimal place'});
  Object.assign(en,{'翻译并发':'Translation concurrency','自动调整':'Automatic','1 个进程':'1 process','2 个进程':'2 processes','3 个进程':'3 processes','4 个进程':'4 processes','识别中请至少保留一个音频来源':'Keep at least one audio source while recognition is running','音频来源已更新':'Audio sources updated','更新音频来源失败：':'Could not update audio sources: ','音频来源不可用：':'Audio source unavailable: '});
  Object.assign(en,{'音频来源':'Audio sources','音频':'Audio','自动复制最新完成的识别原文':'Automatically copy the latest completed transcript','切换原文和译文的显示':'Toggle original and translated text','已恢复默认录音位置':'Default recording folder restored','录音保存位置已更新':'Recording folder updated','点击复制英文译文':'Click to copy the translation','音频来源：':'Audio source: '});
+ Object.assign(en,{'设置':'Settings','通用':'General','窗口显示':'Window display','录音设置':'Recording','模型管理':'Model lifecycle','设置分类':'Settings categories','双语显示':'Bilingual'});
+ Object.assign(trayTraditional,{'设置':'設定','通用':'一般','窗口显示':'視窗顯示','录音设置':'錄音設定','设置分类':'設定分類'});
+ Object.assign(window.japaneseMap,{'设置':'設定','通用':'一般','窗口显示':'ウィンドウ','录音设置':'録音','模型管理':'モデルの保持','设置分类':'設定カテゴリー','双语显示':'二言語表示'});
+ const appearanceMessages={
+  '在新窗口中打开':['Open in a new window','在新視窗中開啟','新しいウィンドウで開く'],
+  '小窗样式':['Pop-out appearance','小窗樣式','小窓の外観'],'小窗类型':['Window type','小窗類型','ウィンドウの種類'],
+  '样式预设':['Style preset','樣式預設','スタイルプリセット'],'当前自定义样式':['Current custom style','目前自訂樣式','現在のカスタムスタイル'],
+  '默认样式':['Default','預設樣式','標準'],'深色样式':['Dark','深色樣式','ダーク'],'纸张样式':['Paper','紙張樣式','ペーパー'],
+  '实时预览':['Live preview','即時預覽','ライブプレビュー'],'窗口样式':['Window appearance','視窗樣式','ウィンドウの外観'],
+  '背景颜色':['Background color','背景顏色','背景色'],'背景不透明度（%）':['Background opacity (%)','背景不透明度（%）','背景の不透明度（%）'],
+  '边框颜色':['Border color','邊框顏色','枠線の色'],'显示窗口阴影':['Window shadow','顯示視窗陰影','ウィンドウの影'],
+  '原文样式':['Transcript style','原文樣式','原文のスタイル'],'译文样式':['Translation style','譯文樣式','訳文のスタイル'],
+  '字体颜色':['Text color','字體顏色','文字色'],'文字不透明度（%）':['Text opacity (%)','文字不透明度（%）','文字の不透明度（%）'],
+  '字体':['Font family','字體','フォント'],'字号':['Font size','字號','文字サイズ'],'跟随系统字体':['System font','跟隨系統字體','システムフォント'],
+  '工具栏':['Toolbar','工具列','ツールバー'],'按钮背景':['Button background','按鈕背景','ボタンの背景'],'图标颜色':['Icon color','圖示顏色','アイコンの色'],
+  '恢复按钮颜色':['Reset button colors','還原按鈕顏色','ボタンの色をリセット'],'向前排列':['Move earlier in its row','向前排列','行内で前に移動'],'向后排列':['Move later in its row','向後排列','行内で後ろに移動'],
+  '预设名称':['Preset name','預設名稱','プリセット名'],'保存预设':['Save preset','儲存預設','プリセットを保存'],'删除预设':['Delete preset','刪除預設','プリセットを削除'],
+  '请填写预设名称':['Enter a preset name','請填寫預設名稱','プリセット名を入力してください'],'最多保存 12 个样式预设':['Up to 12 style presets can be saved','最多儲存 12 個樣式預設','保存できるスタイルは12件までです'],
+  '样式预设已保存':['Style preset saved','樣式預設已儲存','スタイルを保存しました'],'删除样式预设？':['Delete style preset?','刪除樣式預設？','スタイルを削除しますか？'],
+  '当前窗口样式保持不变。':['The current window style will be retained.','目前視窗樣式保持不變。','現在のウィンドウスタイルは保持されます。'],
+  '导入样式':['Import style','匯入樣式','スタイルを読み込む'],'导出样式':['Export style','匯出樣式','スタイルを出力'],
+  '样式已导入':['Style imported','樣式已匯入','スタイルを読み込みました'],'样式已导出':['Style exported','樣式已匯出','スタイルを出力しました'],
+  '样式文件过大':['Style file is too large','樣式檔案過大','スタイルファイルが大きすぎます'],'样式文件格式无效':['Invalid style file','樣式檔案格式無效','スタイルファイルの形式が無効です'],
+  '翻译语言':['Translation languages','翻譯語言','翻訳言語'],'导出选项':['Export options','匯出選項','出力オプション'],
+  '你好，欢迎使用 Realtime Speech。':['Welcome to Realtime Speech.','你好，歡迎使用 Realtime Speech。','Realtime Speech へようこそ。']
+ };
+ for(const [key,[english,traditional,japanese]]of Object.entries(appearanceMessages)){en[key]=english;trayTraditional[key]=traditional;window.japaneseMap[key]=japanese}
  const originalTitle=document.title;let language='zh-CN';const originals=new WeakMap(),attrs=new WeakMap();
  function translate(text){if(language==='zh-CN')return text;if(language==='ja')return window.japaneseMap[text]||en[text]||text;if(language==='zh-TW')return trayTraditional[text]||Array.from(text,c=>window.traditionalMap[c]||c).join('');if(en[text])return en[text];if(text.startsWith('语音语言：'))return 'Spoken language: '+(en[text.slice(5)]||text.slice(5));const backlog=text.match(/^识别任务积压 (\d+) 段，正在依次处理$/);if(backlog)return `${backlog[1]} recognition segments queued`;const prefixes={'窗口操作失败：':'Window action failed: ','托盘操作失败：':'System tray action failed: ','托盘设置失败：':'Could not update system tray settings: ','无法启用模型进程退出保护：':'Could not initialize model-process cleanup: ','无法设置模型进程退出保护：':'Could not protect the model process: ','更新音频来源失败：':'Could not update audio sources: ','音频来源不可用：':'Audio source unavailable: ','翻译失败：':'Translation failed: ','获取设备失败：':'Device error: ','启动失败：':'Could not start: ','停止失败：':'Could not stop: ','复制失败：':'Copy failed: ','导出失败：':'Export failed: ','保存配置失败：':'Could not save settings: ','读取配置失败：':'Could not load settings: ','识别提示：':'Recognition: ','事件连接失败：':'Event connection failed: ','加载模型失败：':'Could not load model: ','卸载模型失败：':'Could not unload model: ','录音设置失败：':'Recording settings failed: ','文字窗口操作失败：':'Transcript window error: ','暂停操作失败：':'Could not pause: ','翻译窗口打开失败：':'Could not open translation window: ','记录窗口打开失败：':'Could not open records window: ','选择录音文件夹失败：':'Could not choose recording folder: ','打开录音文件夹失败：':'Could not open recordings folder: ','记录窗口连接失败：':'Records window connection failed: ','文字窗口连接失败：':'Transcript window connection failed: ','翻译窗口连接失败：':'Translation window connection failed: ','窗口置顶设置失败：':'Could not change window pin: ','清空译文失败：':'Could not clear translations: ','识别组件：':'Recognition worker: '};for(const [k,v] of Object.entries(prefixes))if(text.startsWith(k))return v+text.slice(k.length);return text}
  function source(text){const match=String(text||'音频').match(/^(麦克风|系统声音)(\s*·\s*)(.*)$/s);if(!match)return translate(text||'音频');const name=language==='en'?(match[1]==='麦克风'?'Microphone':'System audio'):translate(match[1]);return name+match[2]+match[3]}

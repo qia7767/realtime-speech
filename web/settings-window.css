@@ -1,0 +1,7 @@
+body[data-settings-window]{height:100vh;min-height:0;overflow:hidden;padding:0;background:#fff;display:flex;flex-direction:column;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+body[data-settings-window] #settings-dialog{display:flex;flex:1;flex-direction:column;width:100%;height:auto;min-height:0;max-height:none;max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;background:#fff}
+body[data-settings-window] .window-bar{flex:0 0 34px}
+body[data-settings-window] #settings-dialog>.modal-body{flex:1;min-height:0;overflow:auto}
+body[data-settings-window] #settings-dialog>.modal-header{padding-right:18px}
+body[data-settings-window] #settings-dialog .settings-tabs{flex:1}
+body[data-settings-window] .window-title{font-size:12px;font-weight:500}

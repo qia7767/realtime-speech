@@ -1,0 +1,50 @@
+#settings-dialog{width:min(800px,calc(100vw - 32px));height:min(640px,calc(100vh - 40px));overflow:clip;color:#243650;font:14px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;box-shadow:0 20px 70px #0f172a30}
+#settings-dialog>.modal-header{padding:3px 12px 0 8px;border-bottom:1px solid #e8edf4;gap:5px;min-height:46px;flex:none;align-items:center}
+#settings-dialog .modal-header h2{font-size:17px;line-height:1.5;font-weight:600;color:#243650}
+#settings-dialog .dialog-close{width:30px;height:30px;font-size:24px;color:#8391a3;border-radius:6px}
+#settings-dialog .dialog-close:hover{color:#dc5263;background:#fff1f2}
+.settings-tabs{display:flex;align-items:stretch;gap:3px;flex:1;min-width:0;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:thin}
+.settings-tab{flex:none;padding:10px 12px 11px;min-height:42px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#7b8ba0;font:13px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer}
+.settings-tab:hover{background:#f8fafc;color:#334155}
+.settings-tab[aria-selected=true]{color:#2563eb;border-bottom-color:#2563eb;background:transparent;font-weight:600}
+.settings-tab:focus-visible{outline:2px solid #60a5fa;outline-offset:-3px;border-radius:5px}
+#settings-dialog>.modal-body{padding:17px 14px 18px;margin:0 6px 6px;scrollbar-gutter:stable}
+.settings-panel[hidden]{display:none!important}
+#settings-dialog .settings-section{margin:0;padding:0;background:transparent}
+#settings-dialog .settings-section+.settings-section{margin-top:20px;padding-top:18px;border-top:1px solid #edf2f7}
+#settings-dialog .settings-section h3{margin:0 0 12px;font-size:14px;font-weight:600;color:#334e70;line-height:1.6}
+#settings-dialog .settings-grid{gap:14px 18px;margin-top:0}
+#settings-dialog .setting-field{gap:6px;font-size:13px;color:#64748b;line-height:1.5}
+#settings-dialog :is(select,input[type=number],.context-inline textarea,.prompt-settings input){height:36px;border:1px solid #dce5ef;border-radius:7px;background:#fff;color:#243650;padding:7px 10px;font:13px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;box-shadow:none}
+#settings-dialog .context-inline textarea{height:auto;min-height:38px;line-height:1.6;resize:vertical}
+#settings-dialog :is(select,input,textarea):focus-visible{outline:2px solid #bfdbfe;outline-offset:1px;border-color:#60a5fa}
+#settings-dialog .prompt-settings{margin-top:18px}
+#settings-dialog .prompt-settings label{color:#64748b;font-size:13px}
+#settings-dialog #context-count{font:12px/1.5 Consolas,monospace;color:#94a3b8}
+#settings-dialog .prompt-actions{gap:6px;margin-top:9px}
+#settings-dialog .prompt-actions select{min-width:160px}
+#settings-dialog :is(.icon-action,#open-log){display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:7px;border:1px solid transparent;border-radius:6px;background:transparent;color:#7b8b9e;box-shadow:none}
+#settings-dialog .icon-action svg{width:18px;height:18px}
+#settings-dialog :is(.icon-action,#open-log):hover{background:#eff6ff;border-color:#dbeafe;color:#2563eb}
+#settings-dialog #delete-preset:hover{background:#fff1f2;border-color:#ffe4e6;color:#dc5263}
+#settings-dialog #open-log{width:auto;padding:0 10px;justify-content:flex-start;border-color:#dce5ef;font-size:13px}
+#settings-dialog :is(.hardware-status,.model-note){margin-top:12px;color:#8795a7;font-size:12px;line-height:1.8}
+#settings-dialog .settings{gap:12px;margin-top:10px;font-size:13px;color:#64748b}
+#settings-dialog .settings>select{flex:0 1 250px;min-width:0;width:250px}
+#settings-dialog .auto{font-size:13px;color:#516780;line-height:1.6;gap:10px;margin-top:4px}
+#settings-dialog .switch{width:32px;height:18px;flex:none}
+#settings-dialog .switch::after{width:12px;height:12px}
+#settings-dialog .auto input:checked+.switch::after{transform:translateX(14px)}
+#settings-dialog .scale-row{grid-template-columns:130px minmax(0,1fr);gap:16px;margin-top:14px}
+#settings-dialog .scale-row>label{color:#64748b;font-size:13px}
+#settings-dialog .scale-control{gap:9px}
+#settings-dialog .scale-control input[type=range]{accent-color:#2563eb;min-width:80px}
+#settings-dialog .scale-control input[type=number]{width:66px;height:32px;text-align:right;padding:5px 8px}
+#settings-dialog .scale-control>span{font-size:12px;color:#94a3b8}
+#settings-dialog .ui-language-picker{max-width:280px;width:min(100%,280px);flex:0 1 280px}
+#settings-dialog .ui-language-picker .language-trigger{height:36px;min-height:36px;border-color:#dce5ef;font-size:13px;gap:8px}
+#settings-dialog .close-behavior-setting>select{width:230px;flex-basis:230px}
+#settings-dialog #record-root{min-width:0;background:#f8fafc}
+#settings-dialog .prompt-settings.lockable{margin-top:10px}
+#settings-dialog #detach-settings{flex:none;width:30px;height:30px;padding:6px}
+@media(max-width:520px){#settings-dialog .settings-grid{grid-template-columns:1fr}.settings-tabs{gap:0;margin:0 14px}.settings-tab{font-size:12px;padding:9px 10px}#settings-dialog>.modal-body{padding:14px 10px 16px}#settings-dialog .scale-row{grid-template-columns:1fr;gap:5px}#settings-dialog .ui-language-picker{flex:1;min-width:180px}#settings-dialog .settings>select{flex:1;min-width:120px}}
