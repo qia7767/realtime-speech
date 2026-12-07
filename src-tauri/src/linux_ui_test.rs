@@ -35,6 +35,7 @@ fn linux_gui_and_model_integration() {
             }
         })
         .setup(move |app| {
+            window_geometry::setup(app.handle());
             desktop::setup(app)?;
             app.listen("linux-ui-ready", move |event| { let _ = tx.send(event.payload().to_owned()); });
             let app = app.handle().clone();
@@ -60,7 +61,10 @@ fn linux_gui_and_model_integration() {
                     let locale_rx=std::sync::Arc::new(Mutex::new(locale_rx));
                     let mut locale_reports=Vec::new();
                     for label in ["main","transcript","translation","history","settings"] {
-                        app.get_webview_window(label).unwrap().eval(format!("window.speechLinuxLocaleCheck({label:?})")).map_err(|e|e.to_string())?;
+                        let window=app.get_webview_window(label).unwrap();
+                        window.set_focus().map_err(|e|e.to_string())?;
+                        window.eval(include_str!("../../tests/linux_i18n.js")).map_err(|e|e.to_string())?;
+                        window.eval(format!("window.speechLinuxLocaleCheck({label:?})")).map_err(|e|e.to_string())?;
                         let receiver=locale_rx.clone();
                         let report=tauri::async_runtime::spawn_blocking(move||receiver.lock().unwrap().recv_timeout(Duration::from_secs(45))).await.map_err(|e|e.to_string())?.map_err(|e|e.to_string())?;
                         let report:serde_json::Value=serde_json::from_str(&report).map_err(|e|e.to_string())?;

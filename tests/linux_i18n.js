@@ -1,7 +1,7 @@
 // Injected only by the Linux native test, on its private Xvfb display.
 window.speechLinuxLocaleCheck=async function(label){
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const until=async check=>{for(let i=0;i<120;i++){if(await check())return;await pause(50)}throw Error('Timed out: '+label)};
+ const until=async check=>{const end=Date.now()+6000;while(Date.now()<end){if(await check())return;await pause(50)}throw Error('Timed out: '+label+' '+report.phase)};
  const titles={
   main:['Realtime Speech','Realtime Speech','Realtime Speech','Realtime Speech'],
   transcript:['识别文字','識別文字','Transcript','認識テキスト'],
@@ -9,18 +9,20 @@ window.speechLinuxLocaleCheck=async function(label){
   history:['识别记录与导出','識別記錄與導出','Records and export','認識履歴とエクスポート'],
   settings:['设置','設定','Settings','設定']
  };
- const report={label,locales:[]};
+ const report={label,locales:[],phase:'initialization'};
  try{
   await until(()=>window.i18n&&(document.querySelector('.popup-toolbar')||window.speechSettings));
   if(label==='settings')await until(()=>!document.querySelector('#settings-dialog').inert);
   const native=window.__TAURI__.window.getCurrentWindow();
   for(const [index,language]of ['zh-CN','zh-TW','en','ja'].entries()){
+   report.phase=language+' title';
    window.i18n.set(language,false);
    await until(async()=>document.title===titles[label][index]&&await native.title()===titles[label][index]);
    if(document.documentElement.lang!==language)throw Error('HTML language mismatch');
    if(label==='main'||label==='settings'){
     if(label==='main'&&!document.querySelector('#settings-dialog').open)document.querySelector('#open-settings').click();
     for(const page of ['recognition','translation','windows','recording','general']){
+     report.phase=language+' '+page;
      window.speechSettings.select(page);await pause(30);
      if(document.querySelector('.settings-tab[aria-selected=true]').dataset.settingsPage!==page)throw Error('Settings page mismatch');
      if(page==='windows')await until(()=>{const host=document.querySelector('.appearance-preview-host'),r=host.getBoundingClientRect();return r.width>100&&r.height>30&&host.querySelector('iframe').contentDocument?.querySelector('.popup-surface')});
