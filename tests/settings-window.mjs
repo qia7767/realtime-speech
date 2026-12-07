@@ -127,15 +127,31 @@ try{
  await run("td.querySelector('#toggle').click()");await until("td.querySelector('#toggle').getAttribute('aria-pressed')==='false'");await run("(()=>{const select=td.querySelector('#translation-target');select.value='ja';select.dispatchEvent(new Event('change'))})()");await sleep(60);await run("pd.querySelector('#bilingual').click()");await until("pd.querySelector('#bilingual').getAttribute('aria-pressed')==='false'");await run("pd.querySelector('#bilingual').click()");await until("td.querySelector('#toggle').getAttribute('aria-pressed')==='true'");assert(await run("!!td.querySelector('#toggle svg')"));await sleep(450);assert.equal(await run('top.savedSettings.translationDirection'),'zh-ja');
  await call('Emulation.setFocusEmulationEnabled',{enabled:true});await run("pop.focus();control('auto-copy').focus();control('auto-copy').dispatchEvent(new pop.PointerEvent('pointerover',{bubbles:true}))");await until("!!pd.querySelector('#speech-hover-tip:not([hidden])')");assert(!await run("control('auto-copy').hasAttribute('title')"));assert(await run("pd.querySelector('#speech-hover-tip').textContent.length>0"));
 
+ // Updating a preset requires an appearance change, independently for all window types.
+ for(const kind of ['transcript','translation','history']){
+  await run(`child.speechSettings.select('windows');child.popupStyleEditor.setKind('${kind}');edit('appearance-preset','paper')`);
+  assert(await run("form.querySelector('[data-preset-action=update]').disabled"),kind+' unchanged preset');
+  const unchangedWrites=await run("top.calls.filter(c=>c.name==='save_settings').length");
+  await run("form.querySelector('[data-preset-action=update]').dispatchEvent(new child.MouseEvent('click'))");await sleep(50);
+  assert.equal(await run("top.calls.filter(c=>c.name==='save_settings').length"),unchangedWrites,kind+' redundant update must not write');
+  const original=await run(`child.popupStyleEditor.values().styles['${kind}'].background`);
+  await run("styleInput('window','background','#123456')");assert(!await run("form.querySelector('[data-preset-action=update]').disabled"),kind+' changed preset');
+  await run("form.querySelector('[data-action=undo]').click()");assert(await run("form.querySelector('[data-preset-action=update]').disabled"),kind+' undo restores unchanged state');
+  await run("form.querySelector('[data-action=redo]').click()");assert(!await run("form.querySelector('[data-preset-action=update]').disabled"),kind+' redo restores change');
+  await run(`styleInput('window','background',${JSON.stringify(original)})`);assert(await run("form.querySelector('[data-preset-action=update]').disabled"),kind+' manual revert');
+  await run("(()=>{const input=form.querySelector('.appearance-preview-heading input');input.value='777';input.dispatchEvent(new child.Event('input'));input.dispatchEvent(new child.Event('change'))})()");assert(await run("form.querySelector('[data-preset-action=update]').disabled"),kind+' preview width is not an appearance change');
+ }
+ await run("form.querySelector('.appearance-cancel').click()");
  // A bundled preset can be renamed directly, without first being copied or updated.
  await run("child.speechSettings.select('windows');child.popupStyleEditor.setKind('translation');edit('appearance-preset','paper');form.querySelector('[data-preset-action=rename]').click()");await until("!!form.querySelector('#appearance-confirm-dialog[open]')");
  await run("(()=>{const modal=form.querySelector('#appearance-confirm-dialog');modal.querySelector('input').value='Translation paper';modal.querySelector('form').requestSubmit(modal.querySelector('[value=confirm]'))})()");await until("!form.querySelector('#popup-style-editor').inert&&top.savedSettings.popupStylePresets.some(p=>p.name==='Translation paper'&&p.origin==='paper')");
  assert(!await run("[...form.querySelector('#appearance-preset').options].some(o=>o.value==='paper')"));
  // Bundled paper style can be updated and renamed; preset actions persist without applying.
  await run("child.speechSettings.select('windows');child.popupStyleEditor.setKind('transcript');edit('appearance-preset','paper')");
- assert(!await run("form.querySelector('[data-preset-action=update]').disabled"));assert(!await run("form.querySelector('[data-preset-action=rename]').disabled"));
+ assert(await run("form.querySelector('[data-preset-action=update]').disabled"));assert(!await run("form.querySelector('[data-preset-action=rename]').disabled"));
  const appliedBeforePreset=await run('window.getPopupStyles().styles.transcript.background');
- await run("styleInput('window','background','#fff8e1');form.querySelector('[data-preset-action=update]').click()");await until("!form.querySelector('#popup-style-editor').inert&&top.savedSettings.popupStylePresets.some(p=>p.origin==='paper')");
+ await run("styleInput('window','background','#fff8e1')");assert(!await run("form.querySelector('[data-preset-action=update]').disabled"));await run("form.querySelector('[data-preset-action=update]').click()");await until("!form.querySelector('#popup-style-editor').inert&&top.savedSettings.popupStylePresets.some(p=>p.origin==='paper')");
+ assert(await run("form.querySelector('[data-preset-action=update]').disabled"),'successful update disables the action');
  assert.equal(await run('window.getPopupStyles().styles.transcript.background'),appliedBeforePreset);
  assert.equal(await run("top.savedSettings.popupStylePresets.find(p=>p.kind==='transcript'&&p.origin==='paper').style.background"),'#fff8e1');
  assert(!await run("[...form.querySelector('#appearance-preset').options].some(o=>o.value==='paper')"));
@@ -148,7 +164,7 @@ try{
  assert.equal(await run("top.savedSettings.popupStyles.transcript.border"),'#112233');assert.notEqual(await run("top.savedSettings.popupStylePresets.find(p=>p.name==='My paper_copy').style.border"),'#112233');assert.equal(await run("form.querySelector('#appearance-preset').value"),'');
  await run("(()=>{const select=form.querySelector('#appearance-preset');select.value=[...select.options].find(o=>o.textContent==='My paper_copy').value;select.dispatchEvent(new child.Event('change'))})();form.querySelector('[data-action=save]').click()");await until("!child.popupStyleEditor.isDirty()");
  assert(await run("form.querySelector('#appearance-preset').value.startsWith('saved:')"));
- await run("form.querySelector('[data-preset-action=update]').click()");await until("!form.querySelector('#popup-style-editor').inert");assert(!await run("form.querySelector('[data-preset-action=rename]').disabled"));
+ assert(await run("form.querySelector('[data-preset-action=update]').disabled"),'reselecting a named preset has nothing to update');assert(!await run("form.querySelector('[data-preset-action=rename]').disabled"));
  // Match the reference trigger using actual mouse clicks, not direct Save handler calls.
  await run("document.querySelectorAll('iframe[id^=popout-]').forEach(frame=>frame.style.visibility='hidden');child.speechSettings.select('windows')");
  async function clickSetting(selector){const point=await run(`JSON.stringify((()=>{const button=form.querySelector(${JSON.stringify(selector)});button.scrollIntoView({block:'nearest'});const r=button.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})())`);const {x,y}=JSON.parse(point);assert(await run(`(()=>{const target=form.querySelector(${JSON.stringify(selector)});return !target.disabled&&target.contains(form.elementFromPoint(${x},${y}))})()`),'A notification or overlay blocked '+selector);await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})}
@@ -160,7 +176,7 @@ try{
  await run("child.notifyUser('Dialog notification')");await clickSetting('.style-choice-close');await until("!form.querySelector('#style-save-dialog')&&!form.querySelector('#popup-style-editor').inert");assert(await run('child.popupStyleEditor.isDirty()'));assert(await run("form.querySelector('#toastDock').isConnected"));assert.equal(await run('top.savedSettings.popupStyles.transcript.backgroundOpacity'),opacityBefore);
  await clickSetting('[data-action=save]');await until("!!form.querySelector('#style-save-dialog[open]')");await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await until("!form.querySelector('#style-save-dialog')&&!form.querySelector('#popup-style-editor').inert");
  await clickSetting('[data-action=save]');await until("!!form.querySelector('#style-save-dialog[open]')");await clickSetting('[data-style-save=update]');await until("!form.querySelector('#style-save-dialog')&&!form.querySelector('#popup-style-editor').inert");
- assert.equal(await run("top.savedSettings.popupStylePresets.find(p=>p.name==='My paper_copy').style.backgroundOpacity"),73);assert.equal(await run('top.savedSettings.popupStyles.transcript.backgroundOpacity'),opacityBefore);assert(await run('child.popupStyleEditor.isDirty()'));
+ assert.equal(await run("top.savedSettings.popupStylePresets.find(p=>p.name==='My paper_copy').style.backgroundOpacity"),73);assert.equal(await run('top.savedSettings.popupStyles.transcript.backgroundOpacity'),opacityBefore);assert(await run('child.popupStyleEditor.isDirty()'));assert(await run("form.querySelector('[data-preset-action=update]').disabled"),'dialog preset update also clears pending appearance changes');
  // Updating the preset clears the warning; the next Save applies directly without another modal.
  await clickSetting('[data-action=save]');await until("!child.popupStyleEditor.isDirty()");assert.equal(await run('top.savedSettings.popupStyles.transcript.backgroundOpacity'),73);assert(!await run("form.querySelector('#style-save-dialog')"));
  // Changing only the preview size does not count as changing a named preset's appearance.
