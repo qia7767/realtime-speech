@@ -115,6 +115,11 @@ try{
  await evaluate("document.querySelector('#settings-tab-windows').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
  assert.equal(await evaluate("document.querySelector('.settings-tab[aria-selected=true]').dataset.settingsPage"),'recording');
  await evaluate("document.querySelector('#close-settings').click()");assert.equal(await evaluate("document.querySelector('#settings-dialog').open"),false);
+ // The same prompt must be visible above the embedded settings dialog as well.
+ await evaluate("(async()=>{const S=window.SpeechPopupStyle;await window.setPopupStyles(S.defaults(),[{kind:'transcript',name:'Main preset',style:S.defaults().transcript}],true);document.querySelector('#open-settings').click();window.speechSettings.select('windows');const select=document.querySelector('#appearance-preset');select.value='saved:0';select.dispatchEvent(new Event('change'));const input=document.querySelector('.appearance-fields[data-side=window] input[data-field=border]');input.value='#abcdef';input.dispatchEvent(new Event('input'));input.dispatchEvent(new Event('change'));document.querySelector('[data-action=save]').click()})()");
+ await sleep(100);assert(await evaluate("!!document.querySelector('#style-save-dialog:modal')&&document.querySelectorAll('[data-style-save]').length===3"));
+ assert(await evaluate("(()=>{const dialog=document.querySelector('#style-save-dialog'),r=dialog.getBoundingClientRect();return dialog.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()"),'Save prompt was hidden behind embedded settings');
+ await evaluate("window.notifyUser('Keep this toast');document.querySelector('.style-choice-close').click()");await sleep(80);assert(await evaluate("document.querySelector('#settings-dialog').open&&!document.querySelector('#style-save-dialog')&&document.querySelector('#toastDock').isConnected&&window.popupStyleEditor.isDirty()"));
  assert.deepEqual(errors,[]);
  await fs.writeFile(path.join(output,'layout-report.json'),JSON.stringify(reports,null,2));
  console.log('PASS: three floating windows at minimum widths and 200% text; five settings pages, four languages, keyboard navigation and close controls');

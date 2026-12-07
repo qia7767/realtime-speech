@@ -1,4 +1,19 @@
 window.SpeechWindowMessages={
+ '新建样式预设':['New style preset','新增樣式預設','スタイルプリセットを作成'],
+ '重命名样式预设':['Rename style preset','重新命名樣式預設','スタイルプリセットの名前を変更'],
+ '删除样式预设':['Delete style preset','刪除樣式預設','スタイルプリセットを削除'],
+ '删除这个样式预设？当前小窗样式和其他预设不会改变。':['Delete this style preset? The current window style and other presets will stay unchanged.','刪除這個樣式預設？目前小窗樣式和其他預設不會改變。','このスタイルプリセットを削除しますか？現在の小窓のスタイルや他のプリセットは変更されません。'],
+ '保存':['Save','儲存','保存'],
+
+ '当前自定义预设':['Current custom preset','目前自訂預設','現在のカスタムプリセット'],
+ '返回编辑':['Return to editing','返回編輯','編集に戻る'],
+ '翻译小窗':['Translation window','翻譯小窗','翻訳小窓'],
+ '仅更新预设':['Update preset only','僅更新預設','プリセットのみ更新'],
+ '当前命名预设有尚未更新的样式修改，请选择保存方式。':['The selected named presets have style changes that have not been updated. Choose how to save them.','目前命名預設有尚未更新的樣式修改，請選擇儲存方式。','選択中の名前付きプリセットに未更新のスタイル変更があります。保存方法を選んでください。'],
+ '只更新所列命名预设，不保存其他设置，也不应用到当前小窗。':['Update only the listed named presets, without saving other settings or applying them to the current windows.','只更新所列命名預設，不儲存其他設定，也不套用至目前小窗。','一覧の名前付きプリセットのみ更新し、他の設定の保存や現在の小窓への適用は行いません。'],
+ '更新所列命名预设，同时保存设置并应用到对应类型的小窗。':['Update the listed named presets, save settings, and apply them to their window types.','更新所列命名預設，同時儲存設定並套用至對應類型的小窗。','一覧の名前付きプリセットを更新し、設定を保存して対応する小窓に適用します。'],
+ '将当前样式保存并应用至“当前自定义预设”，命名预设保持不变。':['Save and apply the current style as the current custom preset, leaving named presets unchanged.','將目前樣式儲存並套用至「目前自訂預設」，命名預設保持不變。','現在のスタイルをカスタムプリセットとして保存・適用し、名前付きプリセットは変更しません。'],
+
  '预设已保存':['Preset saved','預設已儲存','プリセットを保存しました'],
  '预设已更新':['Preset updated','預設已更新','プリセットを更新しました'],
  '打开当前录音文件夹':['Open current recording folder','開啟目前錄音資料夾','現在の録音フォルダーを開く'],

@@ -1,0 +1,15 @@
+.style-confirm-dialog{box-sizing:border-box;width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 40px);padding:22px;border:1px solid #dce5ef;border-radius:14px;background:#fff;color:#243650;box-shadow:0 20px 70px #0f172a40;overflow:auto;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}
+.style-confirm-dialog::backdrop{background:#0f172a50}
+.style-confirm-dialog h2{margin:0 0 12px;font-size:18px;line-height:1.5}.style-confirm-dialog p{margin:0 0 18px;line-height:1.7}
+.style-confirm-dialog label{display:grid;gap:8px}.style-confirm-dialog input{box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid #cbd6e5;border-radius:7px;background:#fff;color:inherit;font:inherit}
+.style-confirm-dialog blockquote{max-height:130px;overflow:auto;margin:0 0 18px;padding:10px 14px;border-left:3px solid #cbd5e1;background:#f8fafc;white-space:pre-wrap;overflow-wrap:anywhere}
+.style-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.style-confirm-actions button{box-sizing:border-box;padding:9px 20px;border:1px solid #dbe4ef;border-radius:8px;font:inherit;line-height:1.5;cursor:pointer}
+.style-confirm-actions .secondary{background:#fff;color:#475569}.style-confirm-actions .secondary:hover{background:#f8fafc;border-color:#b9cfff}
+.style-confirm-actions .primary{border-color:#2563eb;background:#2563eb;color:#fff}.style-confirm-actions .primary:hover{border-color:#1d4ed8;background:#1d4ed8}
+.style-confirm-actions .style-confirm-danger{background:#d34052;border-color:#d34052}.style-confirm-actions .style-confirm-danger:hover{background:#b82d3f;border-color:#b82d3f}
+.style-choice-dialog h2{padding-right:30px}
+.style-choice-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:28px;height:28px;padding:4px;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.style-choice-close:hover{background:#eff6ff}.style-choice-close svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.style-action-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:18px}.style-action-choices button{width:100%;min-height:42px;margin:0;font:inherit}
+.style-confirm-dialog :is(button,input):focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
