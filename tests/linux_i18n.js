@@ -16,8 +16,8 @@ window.speechLinuxLocaleCheck=async function(label){
   const native=window.__TAURI__.window.getCurrentWindow();
   for(const [index,language]of ['zh-CN','zh-TW','en','ja'].entries()){
    report.phase=language+' title';
-   window.i18n.set(language,false);
-   await until(async()=>document.title===titles[label][index]&&await native.title()===titles[label][index]);
+   await window.__TAURI__.event.emit('linux-set-language',language);
+   await until(async()=>{const title=await native.title();return window.i18n.get()===language&&document.documentElement.lang===language&&document.title===titles[label][index]&&title===titles[label][index]});
    if(document.documentElement.lang!==language)throw Error('HTML language mismatch');
    if(label==='main'||label==='settings'){
     if(label==='main'&&!document.querySelector('#settings-dialog').open)document.querySelector('#open-settings').click();

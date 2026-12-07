@@ -39,6 +39,16 @@ fn linux_gui_and_model_integration() {
             desktop::setup(app)?;
             app.listen("linux-ui-ready", move |event| { let _ = tx.send(event.payload().to_owned()); });
             let app = app.handle().clone();
+            let language_app=app.clone();
+            app.listen("linux-set-language",move |event|{
+                if let Ok(language)=serde_json::from_str::<String>(event.payload()) {
+                    if ["zh-CN","zh-TW","en","ja"].contains(&language.as_str()) {
+                        if let Some(main)=language_app.get_webview_window("main") {
+                            let _=main.eval(format!("(()=>{{const select=document.querySelector('#ui-language');select.value={language:?};select.dispatchEvent(new Event('change',{{bubbles:true}}))}})()"));
+                        }
+                    }
+                }
+            });
             tauri::async_runtime::spawn(async move {
                 let result: Result<(), String> = async {
                     let payload = tauri::async_runtime::spawn_blocking(move || rx.recv_timeout(Duration::from_secs(30))).await.map_err(|e|e.to_string())?.map_err(|e|e.to_string())?;
