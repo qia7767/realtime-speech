@@ -12,13 +12,13 @@ Offline real-time speech recognition and translation with local models. Windows 
 
 | 附件 | 内容 | 是否需要 |
 | --- | --- | --- |
-| `RealtimeSpeech-v0.2.0-windows-x64-cpu.zip` | 轻量程序与运行时，不附带 NVIDIA 显卡库 | 程序包二选一，CPU 用户推荐 |
-| `RealtimeSpeech-v0.2.0-windows-x64.zip` | 程序、运行时及 NVIDIA 显卡库 | 需要自带 GPU 依赖时选它 |
-| `RealtimeSpeech-v0.2.0-arch-linux-x64.tar.gz` | Arch Linux x86_64 CPU 便携测试版，包含 GTK / WebKit / Python 运行库 | Linux 用户选择 |
+| `RealtimeSpeech-v0.3.0-windows-x64-cpu.zip` | 轻量程序与运行时，不附带 NVIDIA 显卡库 | 程序包二选一，CPU 用户推荐 |
+| `RealtimeSpeech-v0.3.0-windows-x64.zip` | 程序、运行时及 NVIDIA 显卡库 | 需要自带 GPU 依赖时选它 |
+| `RealtimeSpeech-v0.3.0-arch-linux-x64.tar.gz` | Arch Linux x86_64 CPU 便携测试版，包含 GTK / WebKit / Python 运行库 | Linux 用户选择 |
 | [RealtimeSpeech-models-core-v1.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-models-core-v1.zip) | tiny、small，以及中英日翻译模型 | 必需 |
 | [RealtimeSpeech-model-large-v3-turbo-v1.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-model-large-v3-turbo-v1.zip) | large-v3-turbo 识别模型 | 粤语必需；其他语言按需 |
 
-下载一个平台的程序包和两个模型包，可获得包含全部模型的便携版。**v0.2.0 继续使用 v0.1.0 的 v1 模型包**，已有模型无需重新下载。Windows 程序为独立 ZIP；Linux 程序为 TAR.GZ，解压后都使用 `RealtimeSpeech` 文件夹。
+下载一个平台的程序包和两个模型包，可获得包含全部模型的便携版。**v0.3.0 继续使用 v0.1.0 的 v1 模型包**，已有模型无需重新下载。Windows 程序为独立 ZIP；Linux 程序为 TAR.GZ，解压后都使用 `RealtimeSpeech` 文件夹。
 
 ```text
 RealtimeSpeech/
@@ -45,7 +45,7 @@ Windows 后续更新通常只需下载新的**轻量程序包**，覆盖应用�
 
 Linux 更新时覆盖新程序包中的文件，保留 `models`、`app-config.json`、`window-state.json` 和 `exports`。
 
-迁移到其他同平台电脑时复制整个 `RealtimeSpeech` 文件夹。发布包不包含开发者的配置、录音或识别记录。
+迁移到其他同平台电脑时复制整个 `RealtimeSpeech` 文件夹。更新时也请保留自行保存的样式预设。发布包不包含开发者的配置、录音、窗口位置或识别记录。
 
 ## 使用
 
@@ -68,17 +68,25 @@ Linux 更新时覆盖新程序包中的文件，保留 `models`、`app-config.js
 
 截图使用示例文本与示例设备，不包含个人录音或识别记录。
 
+## 小窗与样式
+
+识别、翻译和记录导出小窗使用紧凑图标工具栏，支持置顶、沉浸显示、隐藏时间与来源、Ctrl + 滚轮调整文字大小。识别小窗可控制开始、暂停、模型预加载、录音和自动复制；开启双语显示时会按当前翻译设置自动启用翻译。
+
+“设置 → 窗口显示”提供实时预览，可分别调整窗口、原文、译文与各控件的颜色、透明度、字体和尺寸，拖动调整控件顺序。内置完全透明、深色和纸张样式，也可创建、复制、重命名及导入导出预设。设置可以在独立窗口中打开。
+
+![窗口样式设置与实时预览](docs/screenshots/appearance.png)
+
 ## 设置与托盘
 
 界面支持简体中文、繁体中文、英语和日语。可设置识别语言、模型、CPU / GPU、计算精度、识别精度、自定义预览间隔（0.5–20 秒）、上下文提示和各窗口文字大小。上下文提示上限 500 字，可保存最多 30 条。
 
 配置保存在程序旁的 `app-config.json`。窗口尺寸与位置保存在同目录的 `window-state.json`，各窗口独立记忆；可在“设置 → 通用 → 窗口与托盘”分别关闭记忆，或重置主窗口、小窗及全部窗口。换显示器或缩放比例后会调整到可见区域。关闭主窗口时默认退出，可在设置中选择隐藏到托盘继续运行。托盘提供主窗口、识别小窗、翻译、记录与导出、设置、帮助和退出入口。重复启动会恢复已有实例。
 
-录音设置中的文件夹按钮可直接打开当前保存目录，识别与录音期间也可使用。样式的更新、复制和重命名会保存到预设库；点击“保存设置”应用到小窗；选中命名预设并修改外观后，保存时可选择“仅更新预设”“更新预设并应用”或“仅应用当前样式”，右上角 × 或 Esc 可返回编辑。若已先点击“更新预设”，保存时不再重复提示。复制名称默认使用 `_copy` 后缀。
+录音设置中的文件夹按钮可直接打开当前保存目录，识别与录音期间也可使用。样式的更新、复制和重命名会保存到预设库；点击“保存设置”应用到小窗；选中命名预设并修改外观后，保存时可选择“仅更新预设”“更新预设并应用”或“仅应用当前样式”，右上角 × 或 Esc 可返回编辑。若已先点击“更新预设”，保存时不再重复提示。未修改外观或恢复到预设原值时，“更新预设”保持禁用；更新成功后会再次禁用。复制名称默认使用 `_copy` 后缀。
 
 ## 开发
 
-需要 Node.js、Rust / MSVC、Python 3.12 和 WebView2。安装前端依赖、Python 依赖并准备模型：
+以下为 Windows 构建说明，需要 Node.js、Rust / MSVC、Python 3.12 和 WebView2。安装前端依赖、Python 依赖并准备模型：
 
 ```powershell
 npm ci
@@ -96,6 +104,10 @@ python -m venv .venv
 `models` 为模型原始目录。测试版使用 `stage-test-models.py` 创建 NTFS 硬链接，不重复占用模型空间；共享模型视为只读。ZIP 发布包写入完整文件内容，解压后可独立迁移。
 
 Linux 便携版的启动方式、构建方法及已验证范围见 [Linux 说明](docs/LINUX.md)。当前在 Arch Linux x86_64 上验证，尚未验证其他发行版；使用 `RealtimeSpeech.sh` 启动。
+
+## 验证范围
+
+v0.3.0 已验证 Windows / Linux 的本地转写、四个中英日翻译方向、模型预加载与退出清理。Linux 另验证了虚拟系统音频采集、暂停后写入同一录音、便携目录迁移和重复启动。界面检查覆盖主窗口、三种小窗及独立设置窗口，包含四种界面语言及原生标题切换。测试使用合成音频、演示文字和独立显示环境。
 
 ## 致谢与许可
 

@@ -26,8 +26,8 @@ try{
   {key:'demo:2',id:'0:2',time:'00:00:07',text:'识别完成后，可以选择记录并导出。',translation:'Once recognition is complete, select records to export.',source:'系统声音 · 示例设备'},
   {key:'demo:3',id:'0:3',time:'00:00:12',text:'程序和模型保存在本地，也可以一起迁移。',translation:'The application and models are stored locally and can be moved together.',source:'麦克风 · 示例设备'}
  ];
- for(const [kind,width,height] of [['main',1040,700],['history',960,510]]){
-  const filename=kind==='main'?'index.html':'history.html';
+ for(const [kind,width,height] of [['main',1040,700],['history',960,510],['appearance',1240,940]]){
+  const filename=kind==='history'?'history.html':'index.html';
   const bootstrap=`<script>const demoHandlers=new Map();window.__TAURI__={core:{invoke:async(name)=>name==='list_sources'?{devices:[{id:'demo-mic',kind:'microphone',name:'麦克风阵列（示例设备）'},{id:'demo-speaker',kind:'loopback',name:'扬声器（示例设备）'}],cuda_available:false}:name==='load_settings'?{uiLanguage:'zh-CN',timeMode:'elapsed'}:{}},event:{listen:async(name,fn)=>{const list=demoHandlers.get(name)||[];list.push(fn);demoHandlers.set(name,list);return()=>{}},emit:async(name,payload)=>{if(name==='transcript-request')for(const fn of demoHandlers.get('transcript-sync')||[])fn({payload:{lines:${JSON.stringify(lines)},previews:[]}});else for(const fn of demoHandlers.get(name)||[])fn({payload})}}};</script>`;
   let html=await fs.readFile(path.join(root,'web',filename),'utf8');
   html=html.replace('<head>','<head><base href="'+pathToFileURL(path.join(root,'web')).href+'/">'+bootstrap);
@@ -43,7 +43,15 @@ try{
   const metrics=await call('Runtime.evaluate',{expression:'JSON.stringify({width:innerWidth,height:innerHeight,body:document.body.getBoundingClientRect().toJSON(),scrollWidth:document.documentElement.scrollWidth})',returnByValue:true});
   const m=JSON.parse(metrics.result.value);
   if(m.width!==width||m.height!==height||m.body.width!==width||m.body.height!==height||m.scrollWidth>width)throw Error('Viewport/content mismatch: '+JSON.stringify(m));
-  const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  let clip;
+  if(kind==='appearance'){
+   await call('Runtime.evaluate',{expression:"document.querySelector('#open-settings').click();window.speechSettings.select('windows');(()=>{const select=document.querySelector('#appearance-preset');select.value='paper';select.dispatchEvent(new Event('change'))})()"});
+   for(let i=0;i<100;i++){const ready=await call('Runtime.evaluate',{expression:"(()=>{const frame=document.querySelector('.appearance-preview-frame');return frame?.contentDocument?.querySelector('.popup-surface')&&parseFloat(frame.parentElement.style.height)>30})()",returnByValue:true});if(ready.result.value)break;if(i===99)throw Error('Appearance preview did not initialize');await sleep(60)}
+   await call('Runtime.evaluate',{expression:'document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))',awaitPromise:true});
+   const bounds=await call('Runtime.evaluate',{expression:"JSON.stringify(document.querySelector('#settings-dialog').getBoundingClientRect().toJSON())",returnByValue:true});
+   const r=JSON.parse(bounds.result.value);if(r.x<0||r.y<0||r.right>width||r.bottom>height)throw Error('Appearance dialog exceeds viewport');clip={x:r.x,y:r.y,width:r.width,height:r.height,scale:1};
+  }
+  const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,...(clip?{clip}:{})});
   await fs.writeFile(path.join(root,'docs/screenshots',kind+'.png'),Buffer.from(screenshot.data,'base64'));
   console.log(kind,width+'x'+height,'captured with matching content bounds');
  }
