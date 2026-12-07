@@ -14,6 +14,9 @@ fn linux_gui_and_model_integration() {
     let outcome_copy = outcome.clone();
     app_builder().any_thread()
         .on_page_load(|window, page| {
+            if page.event() == tauri::webview::PageLoadEvent::Finished {
+                window.eval(include_str!("../../tests/linux_i18n.js")).unwrap();
+            }
             if window.label() == "main" && page.event() == tauri::webview::PageLoadEvent::Finished {
                 window.eval(r#"setTimeout(async()=>{
                   try {
@@ -50,7 +53,21 @@ fn linux_gui_and_model_integration() {
                     toggle_transcript(app.clone()).await?;
                     toggle_translation(app.clone()).await?;
                     toggle_history(app.clone()).await?;
+                    open_settings_window(app.clone(),"windows".into(),Some("transcript".into())).await?;
                     for label in ["transcript", "translation", "history"] { if app.get_webview_window(label).is_none() { return Err(format!("Missing {label}")); } }
+                    let (locale_tx,locale_rx)=mpsc::channel();
+                    app.listen("linux-locale-result",move |event|{let _=locale_tx.send(event.payload().to_owned());});
+                    let locale_rx=std::sync::Arc::new(Mutex::new(locale_rx));
+                    let mut locale_reports=Vec::new();
+                    for label in ["main","transcript","translation","history","settings"] {
+                        app.get_webview_window(label).unwrap().eval(format!("window.speechLinuxLocaleCheck({label:?})")).map_err(|e|e.to_string())?;
+                        let receiver=locale_rx.clone();
+                        let report=tauri::async_runtime::spawn_blocking(move||receiver.lock().unwrap().recv_timeout(Duration::from_secs(45))).await.map_err(|e|e.to_string())?.map_err(|e|e.to_string())?;
+                        let report:serde_json::Value=serde_json::from_str(&report).map_err(|e|e.to_string())?;
+                        if report["label"]!=label || report["error"].is_string() || report["locales"].as_array().map_or(0,Vec::len)!=4 {return Err(format!("Locale check: {report}"));}
+                        locale_reports.push(report);
+                    }
+                    std::fs::write(root.join("linux-locales.json"),serde_json::to_vec_pretty(&locale_reports).unwrap()).map_err(|e|e.to_string())?;
                     let window=app.get_webview_window("transcript").unwrap();
                     set_window_pin(window.clone(),false)?;set_window_pin(window,true)?;
                     save_settings(app.clone(),serde_json::json!({"uiLanguage":"en","closeBehavior":"tray"}))?;
