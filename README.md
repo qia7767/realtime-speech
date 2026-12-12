@@ -4,8 +4,6 @@
 
 <h1 align="center">Realtime Speech</h1>
 
----
-
 <p align="center"><strong>使用本地模型的实时语音识别与翻译工具</strong></p>
 <p align="center">Offline real-time speech recognition and translation, with portable desktop apps for Windows and Arch Linux.</p>
 
