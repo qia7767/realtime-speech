@@ -23,9 +23,9 @@ Realtime Speech 将语音识别、实时翻译、录音和文本导出整合在�
 - [使用说明](#使用说明)
 - [功能介绍](#功能介绍)
 - [支持的平台](#支持的平台)
-- [从源码构建](#从源码构建)
 - [常见问题](#常见问题)
 - [许可证与致谢](#许可证与致谢)
+- [开发文档](docs/DEVELOPMENT.md)
 
 ## 下载与安装
 
@@ -178,33 +178,6 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 Linux 音频使用 PulseAudio 协议，可连接 PulseAudio 或 PipeWire 的 `pipewire-pulse` 服务。托盘显示取决于桌面环境的 StatusNotifier 支持，Wayland 置顶行为受合成器限制。其他发行版和旧版 glibc 尚未验证，详见 [Linux 使用与构建说明](docs/LINUX.md)。
 
 v0.3.0 已验证 Windows / Linux 本地转写、四个中英日直接翻译方向、模型预加载及退出清理。Linux 另验证了虚拟系统音频采集、暂停后写入同一录音、便携目录迁移和重复启动。界面检查覆盖主窗口、三种小窗及独立设置窗口，包含四种界面语言与原生标题切换；测试使用合成音频、演示文字和独立显示环境。
-
-## 从源码构建
-
-### Windows
-
-需要 Node.js、Rust 与 MSVC 构建工具、Python 3.12，以及 WebView2 Runtime。在项目根目录执行：
-
-```powershell
-npm ci
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-将所需模型放到根目录 `models/`，至少准备 `faster-whisper-tiny/model.bin`。默认 PyAV wheel 可能附带 GPL 视频编码器，需按 [发布与重建](docs/RELEASING.md) 准备本项目使用的 LGPL 音频依赖，再通过运行库检查并构建。
-
-```powershell
-.venv\Scripts\python.exe tools/verify_audio_runtime.py
-.\build-portable.ps1
-```
-
-构建先在 `build-temp/` 完成，再生成 `releases/preview/` 下带唯一版本号的 Windows 预览目录，位置见该目录的「最新预览说明」。默认使用 `stage-test-models.py` 创建 NTFS 硬链接复用模型，共享模型视为只读。需要独立模型文件时，可使用 `build-portable.ps1 -Standalone`；本地目录约定见 [版本目录说明](docs/VERSION_DIRECTORIES.md)，公开发布所需的许可收集、打包与验证步骤见 [发布与重建](docs/RELEASING.md)。
-
-### Linux
-
-构建目标为 Arch Linux x86_64，依赖、LGPL 音频构建与打包步骤见 [Linux 使用与构建说明](docs/LINUX.md)。便携目录默认输出到 `releases/preview/` 下独立的 Arch Linux 版本目录，由 `RealtimeSpeech.sh` 启动。
-
-模型目录与来源见 [模型来源与许可](MODEL_SOURCES.md)，本次版本的改动与验证详情见 [v0.3.0 发布说明](docs/release-v0.3.0.md)。
 
 ## 常见问题
 
