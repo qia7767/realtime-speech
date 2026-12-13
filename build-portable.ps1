@@ -20,7 +20,7 @@ if (!(Test-Path $python)) { throw '请先创建 .venv 并安装 requirements.txt
 if (!(Test-Path 'models\faster-whisper-tiny\model.bin')) { throw '请将 faster-whisper-tiny 模型放入 models 目录' }
 & $python tools/verify_audio_runtime.py
 if ($LASTEXITCODE -ne 0) { throw '请先按发布文档准备 LGPL 音频运行库' }
-& $python -m PyInstaller --noconfirm --noupx --onedir --distpath $workerDist --workpath $workerWork --specpath $workerSpec --name whisper-worker --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --collect-all onnxruntime --collect-all tokenizers --collect-all soundcard --collect-all opencc --collect-all sentencepiece whisper_worker.py
+& $python -m PyInstaller --noconfirm --noupx --onedir --distpath $workerDist --workpath $workerWork --specpath $workerSpec --name whisper-worker --icon (Join-Path $PSScriptRoot 'src-tauri\icons\icon.ico') --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --collect-all onnxruntime --collect-all tokenizers --collect-all soundcard --collect-all opencc --collect-all sentencepiece whisper_worker.py
 if ($LASTEXITCODE -ne 0) { throw '识别组件打包失败' }
 npm run build
 if ($LASTEXITCODE -ne 0) { throw '桌面程序编译失败' }
@@ -42,6 +42,7 @@ if ($Standalone) { $stageArgs += '--standalone' }
 if ($LASTEXITCODE -ne 0) { throw '模型准备失败' }
 foreach ($name in @('LICENSE', 'README.md', 'MODEL_SOURCES.md', 'THIRD_PARTY_NOTICES.md')) { Copy-Item -LiteralPath $name -Destination (Join-Path $dest $name) }
 Copy-Item -LiteralPath 'licenses' -Destination (Join-Path $dest 'licenses') -Recurse
+Copy-Item -LiteralPath 'docs' -Destination (Join-Path $dest 'docs') -Recurse
 foreach ($required in @('realtime-speech.exe', 'worker\whisper-worker.exe', 'models\faster-whisper-tiny\model.bin')) {
     if (-not (Test-Path -LiteralPath (Join-Path $dest $required) -PathType Leaf)) { throw "便携目录不完整：$required" }
 }
