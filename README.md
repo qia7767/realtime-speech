@@ -206,17 +206,6 @@ python -m venv .venv
 
 模型目录与来源见 [模型来源与许可](MODEL_SOURCES.md)，本次版本的改动与验证详情见 [v0.3.0 发布说明](docs/release-v0.3.0.md)。
 
-### 本地构建与交付目录
-
-| 目录 | 用途 |
-| --- | --- |
-| `build-temp/` | 按平台隔离的编译缓存、未完成的 staging 与临时脚本 |
-| `releases/preview/<唯一版本>/` | 完成基本检查的预览版，附版本说明与构建来源 |
-| `releases/archive/v<版本>/` | 准备上传或已上传的发布包、版本清单与校验值 |
-| `releases/user/<版本-平台>/` | 日常使用的便携程序，保留各自配置与数据 |
-
-这些是开发时在本机生成的目录，不随源码提交。通过 GitHub Release 下载的便携包仍使用前文的 `RealtimeSpeech/` 结构。迁移记录、版本流转及回退方法见 [版本目录说明](docs/VERSION_DIRECTORIES.md)。
-
 ## 常见问题
 
 ### 新电脑只下载 windows-x64.zip 就有全部功能吗？
