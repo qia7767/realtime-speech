@@ -28,15 +28,17 @@ bash build-linux.sh
 
 `tools/verify_audio_runtime.py` 会拒绝包含 GPL 视频编码器的音频运行库。系统 glibc、桌面会话、显卡驱动和音频服务仍由运行电脑提供；这不是旧版 Linux 的通用构建。
 
-输出为 `dist/portable-linux`。默认通过硬链接复用模型。分发前需要独立模型文件时使用 `bash build-linux.sh --standalone-models`。脚本不会覆盖已有目录，也不会自动生成压缩包。
+输出为 `releases/preview/` 下带唯一版本号的 Arch Linux 目录，具体位置见 `releases/preview/最新预览说明.md`。构建中间文件及未完成的便携目录放在 `build-temp/`。默认通过硬链接复用模型。分发前需要独立模型文件时使用 `bash build-linux.sh --standalone-models`。脚本不会覆盖已有目录，也不会自动生成压缩包。目录分类见 [本地版本目录](VERSION_DIRECTORIES.md)。
 
 ## 后台验证
 
 使用合成语音测试，无需在实际桌面打开窗口：
 
 ```sh
-.venv/bin/python tools/smoke_release.py --app dist/portable-linux --audio test-speech.wav
-.venv/bin/python tests/linux_audio.py --app dist/portable-linux --audio test-speech.wav
+# 将此变量设置为「最新预览说明」中对应的完整目录。
+preview_app="releases/preview/你的版本目录"
+.venv/bin/python tools/smoke_release.py --app "$preview_app" --audio test-speech.wav
+.venv/bin/python tests/linux_audio.py --app "$preview_app" --audio test-speech.wav
 cargo test --release --manifest-path src-tauri/Cargo.toml -- --skip linux_gui_and_model_integration
 ```
 

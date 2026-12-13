@@ -22,12 +22,16 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('destination', help='test or release folder under dist')
+    parser.add_argument('destination', help='version folder under releases/preview, releases/user or build-temp/staging')
     parser.add_argument('--standalone', action='store_true', help='make independent model copies for distribution')
     args = parser.parse_args()
     dest = Path(args.destination).resolve()
-    if dest.parent != DIST or not dest.name.startswith('portable'):
-        parser.error('destination must be a portable folder directly under dist')
+    relative = dest.relative_to(ROOT) if dest.is_relative_to(ROOT) else None
+    managed = relative and len(relative.parts) == 3 and (
+        relative.parts[:2] in (('releases', 'preview'), ('releases', 'user'), ('build-temp', 'staging')))
+    legacy = dest.parent == DIST and dest.name.startswith('portable')
+    if not (managed or legacy):
+        parser.error('use releases/preview/<version>, releases/user/<version> or build-temp/staging/<version>')
     if not (MODEL_ROOT / MODELS[0] / 'model.bin').is_file():
         parser.error('tiny model is missing')
     count = 0

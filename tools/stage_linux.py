@@ -1,6 +1,8 @@
 """Build an unpacked Linux portable folder; development models use hard links."""
 import argparse
+from datetime import datetime, timezone
 import json
+import hashlib
 import importlib.metadata
 import os
 from pathlib import Path
@@ -8,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_LIBS = re.compile(r'^(ld-linux|lib(c|m|pthread|dl|rt|resolv|util|anl)\.so)')
@@ -23,17 +26,20 @@ def linked_libraries(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--destination', type=Path, default=ROOT / 'dist/portable-linux')
+    parser.add_argument('--destination', type=Path, help='new preview directory; defaults to releases/preview/<unique-version>-arch-linux-x64')
     parser.add_argument('--models', type=Path, default=ROOT / 'models')
     parser.add_argument('--standalone-models', action='store_true')
     args = parser.parse_args()
     if sys.platform != 'linux':
         parser.error('Run on the Linux build computer')
-    dest = args.destination.resolve()
-    if dest.exists():
+    base_version = json.loads((ROOT / 'package.json').read_text())['version']
+    preview_version = f"v{base_version}-preview.{datetime.now(timezone.utc):%Y%m%d%H%M%S%f}-arch-linux-x64"
+    final = (args.destination or ROOT / 'releases/preview' / preview_version).resolve()
+    if final.exists():
         parser.error('Use a new destination; existing user data is never overwritten')
-    binary = ROOT / 'src-tauri/target/release/realtime-speech'
-    worker = ROOT / 'dist/whisper-worker'
+    dest = ROOT / 'build-temp/staging' / (final.name + '-' + uuid.uuid4().hex)
+    binary = Path(os.environ.get('CARGO_TARGET_DIR', str(ROOT / 'build-temp/cargo/arch-linux-x64'))) / 'release/realtime-speech'
+    worker = ROOT / 'build-temp/pyinstaller/arch-linux-x64/dist/whisper-worker'
     if not binary.is_file() or not (worker / 'whisper-worker').is_file():
         parser.error('Build the Tauri binary and frozen worker first')
     model_root = args.models.resolve()
@@ -132,7 +138,24 @@ exec "$ROOT/realtime-speech" "$@"
         if notice.is_dir():
             shutil.copytree(notice, dest / 'licenses/linux' / owner, symlinks=False, dirs_exist_ok=True)
     (dest / 'linux-runtime.json').write_text(json.dumps({'build_system': Path('/etc/os-release').read_text(), 'kernel': os.uname().release, 'native_libraries': sorted(copied), 'packages': sorted(owners), 'models': 'copied' if args.standalone_models else 'shared hard links for local testing', 'compatibility': 'Built and tested on Arch Linux x86_64; older glibc distributions are not yet validated'}, indent=2), encoding='utf-8')
-    print(dest)
+    with (dest / 'realtime-speech').open('rb') as executable:
+        executable_sha256 = hashlib.file_digest(executable, 'sha256').hexdigest()
+    info = {'preview_version': final.name, 'application_version': base_version,
+            'platform': 'arch-linux-x64', 'build_started_utc': os.environ.get('SPEECH_BUILD_STARTED_UTC'),
+            'staging_completed_utc': datetime.now(timezone.utc).isoformat(),
+            'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+            'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()),
+            'executable_sha256': executable_sha256,
+            'verification': 'Build and dependency collection completed; GUI and audio integration are not yet verified'}
+    (dest / 'build-info.json').write_text(json.dumps(info, indent=2), encoding='utf-8')
+    (dest / '版本说明.md').write_text(f'# {final.name}\n\n启动：./RealtimeSpeech.sh。\n\n已完成编译、依赖收集；图形界面和音频集成尚未验证。\n\n构建时间与源码版本见 build-info.json。\n', encoding='utf-8')
+    final.parent.mkdir(parents=True, exist_ok=True)
+    if final.exists():
+        raise RuntimeError('Destination appeared during staging; retained both directories for inspection')
+    dest.rename(final)
+    if final.parent == (ROOT / 'releases/preview').resolve():
+        (final.parent / '最新预览说明.md').write_text(f'# 最新预览说明\n\n版本：{final.name}\n\n生成时间（UTC）：{info["staging_completed_utc"]}\n\n目录：{final.name}/\n\n启动：./RealtimeSpeech.sh。\n\n主要变化：按 build-info.json 记录的源码状态构建，完整变更需在交付前说明。\n\n已完成编译与依赖收集，需检查图形界面、音频、识别、翻译与录音。\n', encoding='utf-8')
+    print(final)
 
 
 if __name__ == '__main__':

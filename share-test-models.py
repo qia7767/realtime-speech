@@ -31,7 +31,10 @@ def main():
     source_hashes = {}
     linked = already = different = failed = saved = 0
     errors = []
-    for version in sorted(DIST.glob('portable*')):
+    versions = list(DIST.glob('portable*'))
+    versions += list((ROOT / 'releases/preview').glob('*'))
+    versions += list((ROOT / 'releases/user').glob('*'))
+    for version in sorted(versions):
         if not version.is_dir() or version.is_symlink():
             continue
         model_dir = version / 'models'

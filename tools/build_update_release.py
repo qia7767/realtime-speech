@@ -15,7 +15,11 @@ def main():
     parser.add_argument('--linux',action='store_true')
     args=parser.parse_args()
     app=args.app.resolve()
-    destination=ROOT/'dist/releases'/('v'+args.version)
+    destination=ROOT/'releases/archive'/('v'+args.version)
+    if not destination.resolve().is_relative_to((ROOT/'releases/archive').resolve()):parser.error('version must stay within releases/archive')
+    if (destination/'release-manifest.json').exists():parser.error('Completed release retained; use a new version')
+    metadata=destination/('linux-assets.json' if args.linux else 'windows-assets.json')
+    if metadata.exists():parser.error('Platform assets already exist; use a new version or inspect the partial build')
     destination.mkdir(parents=True,exist_ok=True)
     binary='realtime-speech' if args.linux else 'realtime-speech.exe'
     files=[(app/binary,Path(binary))]

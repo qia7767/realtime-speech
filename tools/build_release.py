@@ -55,7 +55,11 @@ def main():
     parser.add_argument('--reuse-existing', action='store_true', help='validate and retain completed ZIPs when resuming')
     args = parser.parse_args()
     app = args.app.resolve()
-    destination = ROOT / 'dist' / 'releases' / ('v' + args.version)
+    destination = ROOT / 'releases' / 'archive' / ('v' + args.version)
+    if not destination.resolve().is_relative_to((ROOT / 'releases/archive').resolve()):
+        parser.error('version must stay within releases/archive')
+    if (destination / 'release-manifest.json').exists():
+        parser.error('Completed release retained; use a new version instead of replacing its manifest')
     destination.mkdir(parents=True, exist_ok=True)
     app_files = [(app / 'realtime-speech.exe', Path('realtime-speech.exe'))]
     app_files += [(p, p.relative_to(app)) for p in (app / 'worker').rglob('*') if p.is_file()]

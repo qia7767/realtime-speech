@@ -4,7 +4,10 @@ src-tauri/gen/schemas/
 .venv/
 /models
 build/
+build-temp/
 dist/
+/releases/
+temp/
 target-portable/
 __pycache__/
 *.py[cod]

@@ -4,7 +4,7 @@
 
 Windows 和 Linux 程序单独更新，模型继续链接 v0.1.0 的两个 v1 附件，不重复压缩或上传权重。发布说明中保留模型及构建材料的直接下载链接。
 
-干净 staging 验证后，Windows 使用 `python tools/build_update_release.py --app dist/portable-release-v0.3.0 --version 0.3.0`；在 Linux 构建机使用同一命令并加 `--linux`。Windows 输出 CPU / NVIDIA 两种 ZIP，Linux 输出保留权限与相对链接的 TAR.GZ，均使用 `RealtimeSpeech/` 根目录。
+本地目录现统一为 `releases/preview`、`releases/archive` 和 `releases/user`，见 [本地版本目录](VERSION_DIRECTORIES.md)。已发布 v0.3.0 附件保留在 `releases/archive/v0.3.0`，不可重新生成替换。后续新版本在干净 staging 验证后，运行 `tools/build_update_release.py --app` 指向确认好的版本目录，`--version` 指定新版本号；Linux 构建机另加 `--linux`。输出位于 `releases/archive/v<版本>`；Windows 为 CPU / NVIDIA 两种 ZIP，Linux 为保留权限与相对链接的 TAR.GZ，均使用 `RealtimeSpeech/` 根目录。本地打包不代表已上传。
 
 `node tools/render_readme_screenshots.mjs` 从实际前端页面和示例数据生成 README 图片，使用匹配的视口与内容尺寸，并检查画布边界。该命令仅启动隔离的无头 Edge，不控制当前桌面窗口。
 
@@ -59,7 +59,8 @@ npm ci
 .venv\Scripts\python.exe tests/worker_controls.py
 .venv\Scripts\python.exe tests/silence_guard.py
 # 使用自行生成的测试音频，不录入用户声音：
-.venv\Scripts\python.exe tools/smoke_release.py --app dist/portable --audio test.wav
+# 将 $previewApp 设置为「最新预览说明」中对应的目录。
+.venv\Scripts\python.exe tools/smoke_release.py --app $previewApp --audio test.wav
 ```
 
 构建脚本禁用 UPX。Windows 便携程序仍需系统提供 WebView2 和适配的驱动。
@@ -72,10 +73,11 @@ npm ci
 ```powershell
 cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 --locked --filter-platform x86_64-pc-windows-msvc > build/release-cargo-metadata.json
 .venv\Scripts\python.exe tools/collect_release_licenses.py
-.venv\Scripts\python.exe tools/build_release.py --app dist/portable --version 0.1.0
+# 首发构建示例；已有版本不能覆盖，请指定新的版本号。
+.venv\Scripts\python.exe tools/build_release.py --app $previewApp --version $newVersion
 ```
 
-打包结果位于 `dist/releases/v0.1.0`，包含 CPU 轻量程序包、GPU 完整程序包及两个模型包。工具会进行 CRC 校验、计算 SHA-256，
+打包结果位于 `releases/archive/v<版本>`。首发版本包含 CPU 轻量程序包、GPU 完整程序包及两个模型包；后续版本复用既有模型包。工具会进行 CRC 校验、计算 SHA-256，
 并检查每个 ZIP 小于 GitHub Release 的 2 GiB 单附件限制。
 程序包、通用模型和 turbo 模型分别压缩，内部使用同一个 `RealtimeSpeech/` 目录。
 ZIP 中包含模型的完整字节，不依赖本机硬链接目标。

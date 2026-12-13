@@ -38,7 +38,7 @@ Realtime Speech 将语音识别、实时翻译、录音和文本导出整合在�
 | 平台 / 版本 | 下载 | 适用情况 |
 | --- | --- | --- |
 | Windows x64 · CPU 轻量版 | [windows-x64-cpu.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-windows-x64-cpu.zip) | 使用 CPU，或电脑已有兼容的 NVIDIA 运行库 |
-| Windows x64 · NVIDIA 完整版 | [windows-x64.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-windows-x64.zip) | 需要随程序携带 NVIDIA 运行库；仍需兼容显卡与驱动 |
+| Windows x64 · NVIDIA 运行库版 | [windows-x64.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-windows-x64.zip) | 随程序携带 NVIDIA 运行库，模型需另下；GPU 加速仍需兼容显卡与驱动 |
 | Arch Linux x86_64 · CPU 测试版 | [arch-linux-x64.tar.gz](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-arch-linux-x64.tar.gz) | 已包含 Python、GTK 与 WebKit 运行库；其他发行版尚未验证 |
 
 ### 准备本地模型
@@ -188,15 +188,32 @@ python -m venv .venv
 .\build-portable.ps1
 ```
 
-构建结果位于 `dist/portable/`。默认使用 `stage-test-models.py` 创建 NTFS 硬链接复用模型，共享模型视为只读。需要独立模型文件时，可使用 `build-portable.ps1 -Standalone`；公开发布所需的许可收集、打包与验证步骤见 [发布与重建](docs/RELEASING.md)。
+构建先在 `build-temp/` 完成，再生成 `releases/preview/` 下带唯一版本号的 Windows 预览目录，位置见该目录的「最新预览说明」。默认使用 `stage-test-models.py` 创建 NTFS 硬链接复用模型，共享模型视为只读。需要独立模型文件时，可使用 `build-portable.ps1 -Standalone`；本地目录约定见 [版本目录说明](docs/VERSION_DIRECTORIES.md)，公开发布所需的许可收集、打包与验证步骤见 [发布与重建](docs/RELEASING.md)。
 
 ### Linux
 
-构建目标为 Arch Linux x86_64，依赖、LGPL 音频构建与打包步骤见 [Linux 使用与构建说明](docs/LINUX.md)。便携目录默认输出到 `dist/portable-linux/`，由 `RealtimeSpeech.sh` 启动。
+构建目标为 Arch Linux x86_64，依赖、LGPL 音频构建与打包步骤见 [Linux 使用与构建说明](docs/LINUX.md)。便携目录默认输出到 `releases/preview/` 下独立的 Arch Linux 版本目录，由 `RealtimeSpeech.sh` 启动。
 
 模型目录与来源见 [模型来源与许可](MODEL_SOURCES.md)，本次版本的改动与验证详情见 [v0.3.0 发布说明](docs/release-v0.3.0.md)。
 
+### 本地构建与交付目录
+
+| 目录 | 用途 |
+| --- | --- |
+| `build-temp/` | 按平台隔离的编译缓存、未完成的 staging 与临时脚本 |
+| `releases/preview/<唯一版本>/` | 完成基本检查的预览版，附版本说明与构建来源 |
+| `releases/archive/v<版本>/` | 准备上传或已上传的发布包、版本清单与校验值 |
+| `releases/user/<版本-平台>/` | 日常使用的便携程序，保留各自配置与数据 |
+
+这些是开发时在本机生成的目录，不随源码提交。通过 GitHub Release 下载的便携包仍使用前文的 `RealtimeSpeech/` 结构。迁移记录、版本流转及回退方法见 [版本目录说明](docs/VERSION_DIRECTORIES.md)。
+
 ## 常见问题
+
+### 新电脑只下载 windows-x64.zip 就有全部功能吗？
+
+还需要模型。`RealtimeSpeech-v0.3.0-windows-x64.zip` 包含程序、Python 运行时和 NVIDIA 运行库，不包含模型权重；如需包含当前全部模型及粤语能力，请同时下载「通用模型 v1」和「large-v3-turbo v1」，与程序包合并解压。三个包的下载链接见 [下载与安装](#下载与安装)。
+
+Windows 需要可用的 [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2)。使用 CPU 即可运行识别与翻译；GPU 加速另外需要兼容的 NVIDIA 显卡与驱动，驱动不随 ZIP 提供。程序和模型准备好后，识别与翻译可在本地离线运行，无需安装 Python。
 
 ### 更新程序时，是否需要重新下载模型？
 
