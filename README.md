@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/icon.png" alt="Realtime Speech 项目图标" width="96" height="96">
+  <img src="docs/branding/realtime-speech-logo.png" alt="Realtime Speech 项目图标" width="96" height="96">
 </p>
 
 <h1 align="center">Realtime Speech</h1>
@@ -121,6 +121,16 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 
 ## 功能介绍
 
+### 使用场景
+
+- **游戏语音与听力辅助**：采集系统播放声音，在置顶小窗中查看日语等语音的转写，方便查词、跟读和摘录台词。
+- **视频与课程笔记**：播放视频或课程时查看滚动字幕，选取需要的片段复制，或在结束后导出记录。
+- **会议与口述记录**：选择麦克风或系统声音，将语音整理为带时间戳的记录，按需同时录音、翻译与导出。
+
+![游戏语音转写示例：在游戏画面上方使用置顶小窗查看日语识别结果](docs/screenshots/game-transcription.png)
+
+上图由用户提供：游戏画面中的中文字幕为游戏自身内容，右侧小窗展示 Realtime Speech 采集系统声音后生成的日语转写。
+
 ### 多路识别与实时翻译
 
 | 功能 | 说明 |
@@ -156,7 +166,7 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 
 关闭主窗口时默认退出，也可设置为隐藏到托盘继续运行。托盘提供主窗口、识别小窗、翻译、记录导出、设置、帮助和退出入口；重复启动会恢复已有实例。界面支持简体中文、繁体中文、英语和日语。
 
-以上截图均由实际界面配合示例设备与演示文字生成，不包含个人录音或识别记录。
+主界面、窗口样式和记录导出的三张界面截图使用示例设备与演示文字；游戏语音转写场景使用用户提供的截图。
 
 ## 支持的平台
 
