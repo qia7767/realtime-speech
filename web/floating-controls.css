@@ -39,3 +39,4 @@ body[data-popup=transcript] .popup-toolbar .popup-font>.popup-font-value{flex:1 
 body[data-popup=transcript] .popup-toolbar>button.is-recording svg{animation-name:transcript-record}
 @media(prefers-reduced-motion:reduce){.popup-toolbar>button.is-loading::after,.popup-toolbar>button.is-recording svg,.speech-hover-tip{animation:none}}
 @media(prefers-reduced-motion:reduce){body[data-popup=transcript] .popup-toolbar>button.is-recording svg{animation:none}}
+.popup-toolbar>button[data-style-control=model-load].is-loading::after{display:none}

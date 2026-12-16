@@ -12,6 +12,8 @@ body[data-popup] .popup-toolbar{position:relative;display:flex;flex-flow:row wra
 .popup-toolbar>.popup-toolbar-space{flex:1;min-width:0;height:20px}
 .popup-window-controls{position:absolute;right:5px;top:4px;display:flex;align-items:center;gap:3px;flex-wrap:nowrap}
 .popup-window-controls>[data-style-control]{flex-shrink:0!important;position:static}
+.popup-window-controls>.window-control{border:1px solid #dce5ef;border-radius:6px;background:#fff;color:#64748b}
+.popup-window-controls>.window-control.close:hover{border-color:#fecaca;background:#fee2e2;color:#dc2626}
 .popup-toolbar .popup-vector{display:inline-flex;border:1px solid transparent;background:transparent;cursor:pointer}
 .popup-toolbar :is(.popup-vector,.window-control):hover{background:#e8eef6}
 .popup-toolbar svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
@@ -61,3 +63,31 @@ body[data-immersive=true] .bar{display:none!important}
 body[data-immersive=true][data-immersive-scrollbars=false] :is(#results,.records){scrollbar-width:none}
 body[data-immersive=true][data-immersive-scrollbars=false] :is(#results,.records)::-webkit-scrollbar{display:none}
 @media(prefers-reduced-motion:reduce){body[data-popup] *{transition:none!important}}
+.popup-resize-frame{position:fixed;inset:var(--popup-inset,0px);z-index:100000;pointer-events:none}
+.popup-resize-edge{position:absolute;pointer-events:auto;touch-action:none;user-select:none}
+.popup-resize-edge[data-resize-direction=North]{top:0;left:10px;right:10px;height:5px;cursor:ns-resize}
+.popup-resize-edge[data-resize-direction=South]{bottom:0;left:10px;right:10px;height:5px;cursor:ns-resize}
+.popup-resize-edge[data-resize-direction=West]{left:0;top:10px;bottom:10px;width:5px;cursor:ew-resize}
+.popup-resize-edge[data-resize-direction=East]{right:0;top:10px;bottom:10px;width:5px;cursor:ew-resize}
+.popup-resize-edge[data-resize-direction=NorthWest]{top:0;left:0;width:10px;height:10px;cursor:nwse-resize}
+.popup-resize-edge[data-resize-direction=NorthEast]{top:0;right:0;width:10px;height:10px;cursor:nesw-resize}
+.popup-resize-edge[data-resize-direction=SouthWest]{bottom:0;left:0;width:10px;height:10px;cursor:nesw-resize}
+.popup-resize-edge[data-resize-direction=SouthEast]{bottom:0;right:0;width:10px;height:10px;cursor:nwse-resize}
+body[data-window-maximized=true]>.popup-resize-frame{display:none}
+body[data-popup] :is(#results,.records){border:0!important;margin:0!important;padding:4px 6px!important;border-radius:0}
+body[data-popup=transcript] .utterance{margin:0;padding:4px 0}
+body[data-popup=transcript] :is(.line,.preview){padding:3px 4px;line-height:1.55}
+body[data-popup=transcript] .line{display:flex;flex-direction:row;align-items:baseline;gap:8px}
+body[data-popup=transcript] .line>span:last-child{flex:1;min-width:0}
+body[data-popup=transcript] .line .source{display:inline;margin-right:.55em}
+body[data-popup=transcript] .translation{margin:2px 0;padding:3px 4px}
+body[data-text-border=false] :is(.line,.preview,.translation,.row){border:0!important;border-radius:0}
+body[data-immersive=true] .popup-toolbar{right:1px;top:0;height:26px;min-height:26px;width:58px}
+body[data-immersive=true] .popup-toolbar>[data-style-control=immersive],body[data-immersive=true] .popup-toolbar>[data-style-control=drag]{height:25px;min-height:25px}
+body[data-immersive=true] :is(#results,.records){padding-top:28px!important}
+.meta-time,.meta-source,.meta-extra{margin-right:.55em}
+body[data-show-timestamp=false] :is(.meta-time,.time){display:none!important}
+body[data-show-source=false] :is(.meta-source,.source){display:none!important}
+.metadata-menu{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:280px;padding:4px;border:1px solid #d6e1ef;border-radius:9px;background:#fff;box-shadow:0 8px 24px #20305026;color:#425873;font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;overflow:auto}
+/* Independent interim text style, shared by real popups and settings samples. */
+body[data-popup] .preview .preview-text,body[data-popup=history] .row.preview .row-content>.preview-text{font-family:var(--popup-preview-font,inherit);font-size:calc(var(--popup-preview-size,14px) * var(--transcript-scale,var(--translation-scale,var(--history-scale,1))));color:var(--popup-preview-color,#243650);opacity:var(--popup-preview-opacity,.62);font-style:italic}

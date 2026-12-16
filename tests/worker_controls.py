@@ -1,4 +1,5 @@
 import json, os, pathlib, queue, runpy, subprocess, sys, tempfile, threading, time, types, wave
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 if len(sys.argv)>1 and sys.argv[1]=='child':
  import numpy as np
  class Device:

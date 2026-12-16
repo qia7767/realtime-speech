@@ -1,0 +1,21 @@
+// Shared model status button; no duplicate inference process is created by settings.
+(function(){
+ const root=document.querySelector('#settings-dialog'),load=document.querySelector('#recognition-model-load');if(!load)return;
+ const events=window.__TAURI__.event,tr=t=>window.i18n?.text(t)||t,model=document.querySelector('#model');let state,inventory,loading=false,pending=false,request,timer;
+ const paths={load:'M12 3v11m-4-4 4 4 4-4M4 14v6h16v-6',ready:'M8 12l3 3 5-6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',running:'M6 10v4m4-7v10m4-12v14m4-9v4',spin:'M12 4a8 8 0 0 1 8 8'};
+ function render(){const item=inventory?.models?.find(m=>m.id===(state?.model||model.value)),warm=state?.warmState||'unloaded',mode=state?.engaged?(state.starting?'loading':'running'):warm==='unloaded'&&item&&item.status!=='installed'?'missing':warm;const label=state?.engaged&&state.starting?'正在加载':{ready:'已加载',loading:'取消加载',unloading:'正在卸载',running:'识别中',missing:'未安装',unloaded:'加载模型'}[mode]||'加载模型',type=['loading','unloading'].includes(mode)?'spin':mode==='ready'?'ready':mode==='running'?'running':'load';
+  if(load.dataset.icon!==type){load.replaceChildren();const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',paths[type]);if(type==='spin'){const track=document.createElementNS(svg.namespaceURI,'circle');track.setAttribute('cx','12');track.setAttribute('cy','12');track.setAttribute('r','8');track.setAttribute('opacity','.2');svg.append(track)}svg.append(p);load.append(svg,document.createElement('span'));load.dataset.icon=type;}load.querySelector('span').textContent=tr(label);load.dataset.state=mode;load.setAttribute('aria-busy',String(['loading','unloading'].includes(mode)));load.title=tr(mode==='ready'?'模型已加载，点击可释放内存':mode==='loading'?'取消本次模型加载':mode==='missing'?'请在模型列表中安装所选模型':'提前载入当前模型，缩短开始识别时的等待');load.setAttribute('aria-label',load.title);
+  load.disabled=pending||!state||state.engaged||mode==='missing'||warm==='unloading'||warm==='unloaded'&&!item;
+  document.querySelector('#recognition-hardware').title=document.querySelector('#hardware-hint').textContent||tr('计算设备信息');
+ }
+ async function refresh(){if(loading)return;loading=true;try{inventory=await window.__TAURI__.core.invoke('list_model_inventory')}catch{inventory=undefined}finally{loading=false;render()}}
+ load.onclick=async()=>{if(load.disabled)return;pending=true;render();request='recognition-settings-'+Date.now();clearTimeout(timer);timer=setTimeout(()=>{pending=false;render();window.notifyUser('操作超时，请重试',{level:'error'})},12000);try{await events.emit('capture-control',{request,action:'model-load'})}catch(e){clearTimeout(timer);pending=false;render();window.notifyUser(String(e),{level:'error'})}};
+ events.listen('capture-control-result',e=>{if(e.payload?.request!==request)return;clearTimeout(timer);pending=false;render();if(!e.payload.ok)window.notifyUser(tr(e.payload.message),{level:'error'})}).catch(()=>{});
+ events.listen('capture-state',e=>{state=e.payload;render()}).then(()=>events.emit('capture-state-request')).catch(()=>{});
+ events.listen('model-download',e=>{if(e.payload?.phase==='completed')refresh()}).catch(()=>{});events.listen('models-changed',refresh).catch(()=>{});
+ root.addEventListener('settings-page-changed',e=>{if(e.detail==='recognition')refresh()});new MutationObserver(()=>{if(root.open&&root.dataset.page==='recognition')refresh()}).observe(root,{attributes:true,attributeFilter:['open']});
+ let translationState={};function translationStatus(){const badge=document.querySelector('#translation-settings-status');badge.textContent=tr(translationState.enabled?'翻译中':'未开启');badge.dataset.active=String(!!translationState.enabled)}
+ events.listen('translation-state',e=>{translationState=e.payload;translationStatus()}).then(()=>events.emit('translation-request')).catch(()=>{});
+ document.querySelector('#settings-open-translation').onclick=()=>window.__TAURI__.core.invoke('open_popup_window',{kind:'translation'}).catch(e=>window.notifyUser(String(e),{level:'error'}));
+ window.addEventListener('ui-language-changed',()=>{render();translationStatus()});render();translationStatus();if(document.body.dataset.settingsWindow)refresh();
+})();

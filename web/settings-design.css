@@ -1,8 +1,8 @@
 #settings-dialog{width:min(800px,calc(100vw - 32px));height:min(640px,calc(100vh - 40px));overflow:clip;color:#243650;font:14px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;box-shadow:0 20px 70px #0f172a30}
 #settings-dialog>.modal-header{padding:3px 12px 0 8px;border-bottom:1px solid #e8edf4;gap:5px;min-height:46px;flex:none;align-items:center}
 #settings-dialog .modal-header h2{font-size:17px;line-height:1.5;font-weight:600;color:#243650}
-#settings-dialog .dialog-close{width:30px;height:30px;font-size:24px;color:#8391a3;border-radius:6px}
-#settings-dialog .dialog-close:hover{color:#dc5263;background:#fff1f2}
+#settings-dialog .dialog-close{width:var(--window-action-size);height:var(--window-action-size);font-size:24px;color:var(--window-action-color);border-radius:var(--window-action-radius)}
+#settings-dialog .dialog-close:hover{color:var(--window-action-close-color);background:var(--window-action-close-hover)}
 .settings-tabs{display:flex;align-items:stretch;gap:3px;flex:1;min-width:0;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:thin}
 .settings-tab{flex:none;padding:10px 12px 11px;min-height:42px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#7b8ba0;font:13px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer}
 .settings-tab:hover{background:#f8fafc;color:#334155}
@@ -44,6 +44,13 @@
 #settings-dialog .ui-language-picker{max-width:280px;width:min(100%,280px);flex:0 1 280px}
 #settings-dialog .ui-language-picker .language-trigger{height:36px;min-height:36px;border-color:#dce5ef;font-size:13px;gap:8px}
 #settings-dialog .close-behavior-setting>select{width:230px;flex-basis:230px}
+/* Enhanced selects wrap the native element; constrain the visible control too. */
+#settings-panel-general{max-width:740px}
+#settings-dialog #settings-panel-general .settings>.speech-select{width:230px;max-width:100%;flex:0 0 230px}
+#settings-dialog #settings-panel-general .settings{justify-content:flex-start;flex-wrap:wrap}
+#settings-dialog #settings-panel-general .scale-row{grid-template-columns:130px minmax(0,400px);justify-content:start;max-width:546px}
+#settings-dialog #settings-panel-general .scale-control{width:400px;max-width:100%;min-width:0}
+#settings-dialog #settings-panel-general .window-memory-row{max-width:560px}
 #settings-dialog #record-root{min-width:0;background:#f8fafc}
 .record-directory-row{display:flex;align-items:center;gap:8px}.record-directory-row>#record-root{flex:1;width:0}.record-directory-actions{width:fit-content}
 #settings-dialog #open-record-root{width:36px;height:36px;flex:none;border:1px solid #cbd9e9;border-radius:7px;background:linear-gradient(#fff,#edf3fa);box-shadow:inset 0 1px 0 #fff,0 1px 2px #1e3a5f18;color:#647e9f;transition:background .12s,box-shadow .12s,transform .12s}
@@ -54,3 +61,4 @@
 #settings-dialog #detach-settings{flex:none;width:30px;height:30px;padding:6px}
 #settings-dialog[data-page=windows]{width:min(1180px,calc(100vw - 32px));height:min(760px,calc(100vh - 40px))}
 @media(max-width:520px){#settings-dialog .settings-grid{grid-template-columns:1fr}.settings-tabs{gap:0;margin:0 14px}.settings-tab{font-size:12px;padding:9px 10px}#settings-dialog>.modal-body{padding:14px 10px 16px}#settings-dialog .scale-row{grid-template-columns:1fr;gap:5px}#settings-dialog .ui-language-picker{flex:1;min-width:180px}#settings-dialog .settings>select{flex:1;min-width:120px}}
+@media(max-width:520px){#settings-dialog #settings-panel-general .scale-row{grid-template-columns:minmax(0,400px)}}

@@ -29,26 +29,28 @@ Realtime Speech 将语音识别、实时翻译、录音和文本导出整合在�
 
 ## 下载与安装
 
-前往 [最新 Release](https://github.com/qia7767/realtime-speech/releases/latest) 下载。**首次使用需要「程序包 + 模型包」**；GitHub 自动生成的 Source code 附件仅包含源码，不能直接运行。
+前往 [最新 Release](https://github.com/qia7767/realtime-speech/releases/latest) 下载。**首次使用需要程序与本地模型**：可在「设置 → 模型列表」下载，也可使用下方离线模型包；GitHub 自动生成的 Source code 附件仅包含源码，不能直接运行。
 
 ### 选择程序包
 
-当前发布版本为 **v0.3.0**，按系统与计算设备选择一个程序包：
+Windows 当前发布版本为 **v0.4.0**，Arch Linux 保留 **v0.3.0**。按系统与计算设备选择程序包：
 
 | 平台 / 版本 | 下载 | 适用情况 |
 | --- | --- | --- |
-| Windows x64 · CPU 轻量版 | [windows-x64-cpu.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-windows-x64-cpu.zip) | 使用 CPU，或电脑已有兼容的 NVIDIA 运行库 |
-| Windows x64 · NVIDIA 运行库版 | [windows-x64.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-windows-x64.zip) | 随程序携带 NVIDIA 运行库，模型需另下；GPU 加速仍需兼容显卡与驱动 |
+| Windows x64 · CPU 轻量版 | [windows-x64-cpu.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.4.0/RealtimeSpeech-v0.4.0-windows-x64-cpu.zip) | 使用 CPU，或电脑已有兼容的 NVIDIA 运行库 |
+| Windows x64 · NVIDIA 运行库版 | [windows-x64.zip](https://github.com/qia7767/realtime-speech/releases/download/v0.4.0/RealtimeSpeech-v0.4.0-windows-x64.zip) | 随程序携带 NVIDIA 运行库，模型需另下；GPU 加速仍需兼容显卡与驱动 |
 | Arch Linux x86_64 · CPU 测试版 | [arch-linux-x64.tar.gz](https://github.com/qia7767/realtime-speech/releases/download/v0.3.0/RealtimeSpeech-v0.3.0-arch-linux-x64.tar.gz) | 已包含 Python、GTK 与 WebKit 运行库；其他发行版尚未验证 |
 
 ### 准备本地模型
 
-Windows 与 Linux 共用模型包。**v0.3.0 继续复用 v0.1.0 发布的 v1 模型包，已有模型无需重新下载。**
+Windows 与 Linux 共用模型包。**Windows v0.4.0 与 Linux v0.3.0 均复用 v0.1.0 发布的 v1 模型包，已有模型无需重新下载。**
 
 | 模型包 | 包含内容 | 是否需要 |
 | --- | --- | --- |
-| [通用模型 v1](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-models-core-v1.zip) | Whisper tiny、small，以及中英日翻译模型 | 首次使用必需 |
+| [通用模型 v1](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-models-core-v1.zip) | Whisper tiny、small，以及中英日翻译模型 | 可在应用内安装，或下载本离线包 |
 | [large-v3-turbo v1](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-model-large-v3-turbo-v1.zip) | large-v3-turbo 识别模型 | 粤语识别必需；其他语言可按需选用 |
+
+在 Windows v0.4.0 的「设置 → 模型列表」中，可搜索并勾选模型后批量安装，选择 Hugging Face / HF Mirror 下载源和 1–8 下载线程，并查看进度、暂停或续传。只有点击安装才会下载权重；准备好模型后可离线使用。
 
 ### 解压与启动
 
@@ -78,7 +80,7 @@ Windows 需要 WebView2 Runtime；Linux 还需可用的桌面与音频服务。�
 
 ```powershell
 # Windows 示例
-Get-FileHash .\RealtimeSpeech-v0.3.0-windows-x64-cpu.zip -Algorithm SHA256
+Get-FileHash .\RealtimeSpeech-v0.4.0-windows-x64-cpu.zip -Algorithm SHA256
 ```
 
 ```sh
@@ -142,7 +144,7 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 | 复制与导出 | 整行点击复制、选词复制、自动复制最新原文，以及勾选记录导出 |
 | 识别设置 | 模型、CPU / GPU、计算精度、识别精度、0.5–20 秒自定义预览间隔与上下文提示 |
 
-上下文提示可填写人名、术语或场景词，上限 500 字，可保存最多 30 条提示词。各窗口的文字大小可独立调节。
+上下文提示可按名称管理最多 30 组预设，每组内容最多 500 字，支持新建、复制、更新和删除。各窗口的文字大小可独立调节，滚动预览的颜色、透明度、字体和字号也可单独设置。
 
 ![主界面：多路音频来源、语音语言与识别控制](docs/screenshots/main.png)
 

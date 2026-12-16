@@ -1,6 +1,8 @@
 # 发布与重建
 
-## v0.3.0 更新包
+## 更新包与平台版本
+
+v0.4.0 将 Windows preview.59 整理为正式版，Linux 当前已发布包仍为 v0.3.0。新发布的程序版本和附件名必须一致；发布前同步 package.json、package-lock.json、Cargo.toml、Cargo.lock 和 tauri.conf.json。
 
 Windows 和 Linux 程序单独更新，模型继续链接 v0.1.0 的两个 v1 附件，不重复压缩或上传权重。发布说明中保留模型及构建材料的直接下载链接。
 

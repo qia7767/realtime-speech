@@ -1,15 +1,14 @@
 // Real main and detached settings pages share a mock Tauri event bus in headless Edge.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
 import http from 'node:http';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),temp=await fs.mkdtemp(path.join(os.tmpdir(),'speech-settings-'));
-assert.equal(path.dirname(temp),path.resolve(os.tmpdir()));assert(path.basename(temp).startsWith('speech-settings-'));
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),output=path.join(root,'build-temp/context-preview-check');await fs.mkdir(output,{recursive:true});const temp=await fs.mkdtemp(path.join(output,'browser-'));
 const mock=`<script>
 top.testBus??=new Map();top.savedSettings??={uiLanguage:'zh-CN'};top.calls??=[];
+top.transportJSON??=value=>value===undefined?null:JSON.parse(JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item));
 window.__TAURI__={core:{invoke:async(name,args)=>{top.calls.push({name,args});
  if(name==='load_settings')return top.savedSettings;
  if(name==='save_settings'){if(top.failSave)throw Error('Test save failure');top.savedSettings=JSON.parse(JSON.stringify(args.settings));return}
@@ -22,22 +21,23 @@ window.__TAURI__={core:{invoke:async(name,args)=>{top.calls.push({name,args});
  if(name==='open_settings_window'){const frame=document.createElement('iframe');frame.id='detached';frame.src='settings.html?page='+args.page;frame.style.cssText='position:fixed;inset:0;width:1240px;height:1000px;border:0;z-index:9999';document.body.append(frame);return}
  if(name==='request_stop'){for(const fn of top.testBus.get('recognition')||[])fn({payload:{type:'finished'}})}
  if(name==='cleanup')return false;return {};
-}},event:{listen:async(name,fn)=>{const list=top.testBus.get(name)||[];list.push(fn);top.testBus.set(name,list);return()=>{}},emit:async(name,payload)=>{for(const fn of top.testBus.get(name)||[])fn({payload})}}};
+}},event:{listen:async(name,fn)=>{const list=top.testBus.get(name)||[];list.push(fn);top.testBus.set(name,list);return()=>{}},emit:async(name,payload)=>{const transported=top.transportJSON(payload);for(const fn of top.testBus.get(name)||[])fn({payload:transported})}}};
 </script>`;
 const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'web','.'+pathname);if(!file.startsWith(path.join(root,'web')+path.sep))throw Error('Path');let data=await fs.readFile(file);const type=path.extname(file);if(type==='.html')data=data.toString().replace('<head>','<head>'+mock);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'})[type]||'application/octet-stream');res.end(data)}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',['--headless','--disable-gpu','--no-first-run','--disable-extensions','--remote-debugging-port=0','--user-data-dir='+path.join(temp,'profile'),'about:blank'],{windowsHide:true,stdio:'ignore'});
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));let socket;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let socket,closeBrowser;
 try{
  let port;for(let i=0;i<100;i++){try{port=(await fs.readFile(path.join(temp,'profile/DevToolsActivePort'),'utf8')).split('\n')[0];break}catch{}await sleep(100)}assert(port);
  const targets=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();socket=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise(r=>socket.addEventListener('open',r,{once:true}));
  let serial=0;const pending=new Map(),errors=[];socket.addEventListener('message',event=>{const message=JSON.parse(event.data),request=pending.get(message.id);if(request){pending.delete(message.id);message.error?request.reject(Error(JSON.stringify(message.error))):request.resolve(message.result)}if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.exception?.description||message.params.exceptionDetails.text)});
  const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
+ closeBrowser=()=>call('Browser.close');
  const run=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
  const until=async expression=>{for(let i=0;i<100;i++){if(await run(expression))return;await sleep(50)}throw Error('Timed out: '+expression)};
  await call('Runtime.enable');await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});await call('Emulation.setDeviceMetricsOverride',{width:1300,height:1060,deviceScaleFactor:1,mobile:false});await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/index.html`});await until("!!window.settingsBridge&&document.querySelector('#source input')");
  await run("document.querySelector('#open-settings').click();window.speechSettings.select('windows');document.querySelector('#detach-settings').click()");
- await until("document.querySelector('#detached')?.contentWindow.popupStyleEditor&&!document.querySelector('#detached').contentDocument.querySelector('#settings-dialog').inert");
+ await until("document.querySelector('#detached')?.contentWindow.popupStyleEditor&&!document.querySelector('#detached').contentDocument.querySelector('#settings-dialog .modal-body').inert");
  await run("window.child=document.querySelector('#detached').contentWindow;window.form=child.document;window.edit=(id,value,type='change')=>{const el=form.getElementById(id);el.value=value;el.dispatchEvent(new child.Event(type,{bubbles:true}))}");
  assert.equal(await run("document.querySelector('#settings-dialog').open"),false);
  assert.equal(await run("form.querySelector('.settings-tab[aria-selected=true]').dataset.settingsPage"),'windows');
@@ -79,7 +79,7 @@ try{
  await run("form.querySelector('[data-preset-action=new]').click()");await until("!!form.querySelector('#appearance-confirm-dialog[open]')");
  await run("const ask=form.querySelector('#appearance-confirm-dialog');ask.querySelector('input').value='Reading';ask.querySelector('form').requestSubmit(ask.querySelector('button[value=confirm]'))");await sleep(60);
  await run("form.querySelector('[data-action=save]').click()");await until("!child.popupStyleEditor.isDirty()");assert.equal(await run('top.savedSettings.popupStylePresets[0].name'),'Reading');assert.equal(await run('top.savedSettings.popupStyles.transcript.background'),'#fffaed');
- await run("styleInput('window','background','#edf6ff');top.failSave=true;form.querySelector('[data-action=save]').click()");await until("!!form.querySelector('[data-style-save=update_apply]')");{const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(root,'build/floating-preview/style-save-choice.png'),Buffer.from(shot.data,'base64'))}await run("form.querySelector('[data-style-save=update_apply]').click()");await until("!form.querySelector('#popup-style-editor').inert");assert(await run('child.popupStyleEditor.isDirty()'));assert.equal(await run('window.getPopupStyles().styles.transcript.background'),'#fffaed');await run('top.failSave=false');
+ await run("styleInput('window','background','#edf6ff');top.failSave=true;form.querySelector('[data-action=save]').click()");await until("!!form.querySelector('[data-style-save=update_apply]')");{const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(output,'style-save-choice.png'),Buffer.from(shot.data,'base64'))}await run("form.querySelector('[data-style-save=update_apply]').click()");await until("!form.querySelector('#popup-style-editor').inert");assert(await run('child.popupStyleEditor.isDirty()'));assert.equal(await run('window.getPopupStyles().styles.transcript.background'),'#fffaed');await run('top.failSave=false');
  await run("form.querySelector('[data-action=save]').click()");await until("!!form.querySelector('[data-style-save=update_apply]')");await run("form.querySelector('[data-style-save=update_apply]').click()");await until("!child.popupStyleEditor.isDirty()");assert.equal(await run('top.savedSettings.popupStyles.transcript.background'),'#edf6ff');
  await run(`(()=>{const input=form.querySelector('#appearance-import'),file=new child.File([JSON.stringify({format:'realtime-speech-popup-style',version:1,kind:'transcript',style:{background:'#eeeeee',source:{size:21}}})],'reading.json',{type:'application/json'});Object.defineProperty(input,'files',{configurable:true,value:[file]});input.dispatchEvent(new child.Event('change'))})()`);
  await until("child.popupStyleEditor.values().styles.transcript.source.size===21");assert.equal(await run('window.getPopupStyles().styles.transcript.source.size'),14);await run("form.querySelector('[data-action=save]').click()");await until('!child.popupStyleEditor.isDirty()');
@@ -95,7 +95,7 @@ try{
  await run("child.__TAURI__.event.emit('text-scale-change',{key:'translation',value:140});child.__TAURI__.event.emit('popup-metadata-change',{kind:'transcript',visible:false})");await until('top.savedSettings.textScales.translation===140');assert.equal(await run('top.savedSettings.popupStyles.transcript.showMetadata'),false);
  await run("child.speechSettings.select('windows');edit('appearance-preset','default');window.closePromise=child.beforeWindowClose();void 0");await until("!!form.querySelector('#appearance-confirm-dialog[open]')");await run("(()=>{const ask=form.querySelector('#appearance-confirm-dialog');ask.querySelector('form').requestSubmit(ask.querySelector('button[value=cancel]'))})()");await run('window.closePromise');assert(await run('child.popupStyleEditor.isDirty()'));assert(!await run("top.calls.some(c=>c.name==='close_settings_window')"));
  await run("form.querySelector('.modal-body').scrollTop=0;form.querySelector('#toastDock').replaceChildren()");await sleep(100);
- const image=await call('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:1240,height:1000,scale:1}});await fs.writeFile(path.join(root,'build/floating-preview/settings-detached.png'),Buffer.from(image.data,'base64'));
+ const image=await call('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:1240,height:1000,scale:1}});await fs.writeFile(path.join(output,'settings-detached.png'),Buffer.from(image.data,'base64'));
  await run("window.__TAURI__.core.invoke('open_popup_window',{kind:'transcript'});void 0");await until("!!document.querySelector('#popout-transcript')?.contentWindow.speechToolbar");await run("window.pop=document.querySelector('#popout-transcript').contentWindow;window.pd=pop.document;window.control=id=>pd.querySelector('[data-style-control='+id+']');pd.dispatchEvent(new pop.KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");await until("!control('capture-toggle').disabled");
  assert.equal(await run("pd.querySelectorAll('.window-title').length"),0);
  assert.equal(await run("control('model-select').querySelectorAll('svg').length"),0);
@@ -208,7 +208,11 @@ try{
  await run("form.querySelector('.appearance-cancel').click()");
  // A fresh settings document restores the copied preset's identity even when appearances match.
  await run("(()=>{const frame=document.createElement('iframe');frame.id='cold-settings';frame.src='settings.html?page=windows';frame.style.cssText='position:fixed;inset:0;width:1240px;height:850px;border:0;z-index:50000';document.body.append(frame)})()");
- await until("!!document.querySelector('#cold-settings')?.contentWindow.popupStyleEditor&&!document.querySelector('#cold-settings').contentDocument.querySelector('#settings-dialog').inert");
+ await until("!!document.querySelector('#cold-settings')?.contentWindow.popupStyleEditor&&!document.querySelector('#cold-settings').contentDocument.querySelector('#settings-dialog .modal-body').inert");
  assert.equal(await run("(()=>{const select=document.querySelector('#cold-settings').contentDocument.querySelector('#appearance-preset');return select.selectedOptions[0].textContent})()"),'My paper_copy');
- assert.deepEqual(errors,[]);console.log('PASS: pointer drag, settings drafts and rollback, presets, runtime locks, popup recognition/model/recording/clipboard controls, automatic bilingual translation and custom tooltips');
-}finally{socket?.close();browser.kill();await new Promise(r=>server.close(r));await sleep(200);await fs.rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:300}).catch(()=>{})}
+ // Preview text has its own draft, persisted preset and live popup rendering.
+ await run("document.querySelector('#cold-settings').remove();child.speechSettings.select('windows');child.popupStyleEditor.setKind('transcript');styleInput('preview','color','#336699');styleInput('preview','opacity','45');styleInput('preview','size','19');form.querySelector('[data-action=save]').click()");await until("!!form.querySelector('[data-style-save=update_apply]')");await run("form.querySelector('[data-style-save=update_apply]').click()");await until("!child.popupStyleEditor.isDirty()&&top.savedSettings.popupStyles.transcript.preview.opacity===45");
+ assert.equal(await run("top.savedSettings.popupStyles.transcript.preview.color"),'#336699');assert.equal(await run("top.savedSettings.popupStyles.transcript.preview.size"),19);
+ await run("pop.__TAURI__.event.emit('transcript-sync',{timeMode:'clock',lines:[],previews:[{key:'style-preview',time:'12:00:00',source:'Test',text:'Preview style'}]})");await until("pd.querySelector('.preview-text')");assert.equal(await run("pop.getComputedStyle(pd.querySelector('.preview-text')).color"),'rgb(51, 102, 153)');assert.equal(await run("pop.getComputedStyle(pd.querySelector('.preview-text')).opacity"),'0.45');
+ assert.deepEqual(errors,[]);await fs.writeFile(path.join(output,'result.json'),JSON.stringify({passed:true,transport:'native JSON key ordering',checks:['presets','preview styles','detached synchronization','runtime controls','four languages']},null,2));console.log('PASS: pointer drag, settings drafts and rollback, presets, runtime locks, popup recognition/model/recording/clipboard controls, automatic bilingual translation and custom tooltips');
+}finally{if(closeBrowser)await Promise.race([closeBrowser().catch(()=>{}),sleep(1500)]);socket?.close();browser.kill();server.closeAllConnections();await new Promise(r=>server.close(r));}

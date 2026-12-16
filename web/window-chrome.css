@@ -2,3 +2,17 @@
 
 .window-bar .title-icon{width:30px;height:30px;padding:4px;border:0;border-radius:50%;background:transparent;color:#475569;box-shadow:none;transition:background .15s,color .15s}.window-bar .title-icon svg{width:22px;height:22px}.window-bar .title-icon:hover{background:#eff6ff;color:#1d4ed8}.window-bar .title-icon:active{background:#dbeafe;color:#1e40af}.window-bar .title-icon:focus-visible{outline:2px solid #2563eb;outline-offset:-1px}
 body[data-primary="true"]>.window-bar{position:sticky;top:0;z-index:100}
+:root{--window-action-size:30px;--window-action-radius:6px;--window-action-color:#8391a3;--window-action-hover:#eff6ff;--window-action-hover-color:#2563eb;--window-action-close-hover:#fff1f2;--window-action-close-color:#dc5263}
+.window-controls{gap:4px;padding:2px 6px}
+.window-controls>.window-control{width:var(--window-action-size);height:var(--window-action-size);min-height:0;margin:0;border:0;border-radius:var(--window-action-radius);background:transparent;color:var(--window-action-color);cursor:pointer;box-shadow:none;transition:background .12s,color .12s}
+.window-controls>.window-control svg{width:16px;height:16px;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.window-controls>.window-control:hover{background:var(--window-action-hover);color:var(--window-action-hover-color)}
+.window-controls>.window-control.close:hover{background:var(--window-action-close-hover);color:var(--window-action-close-color)}
+.window-controls>.window-control:active{background:#dbeafe}
+.window-controls>.window-control.close:active{background:#ffe4e6;color:#c83e50}
+.model-status-icon{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.model-loading-spinner{animation:model-loading-spin .85s linear infinite;transform-origin:center}
+@keyframes model-loading-spin{to{transform:rotate(360deg)}}
+#model-load{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:99px}
+#model-load[aria-busy=true]{color:#fff;background:#3866bd}
+@media(prefers-reduced-motion:reduce){.model-loading-spinner{animation:none}.window-controls>.window-control{transition:none}}

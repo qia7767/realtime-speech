@@ -12,7 +12,7 @@ window.speechLinuxLocaleCheck=async function(label){
  const report={label,locales:[],phase:'initialization'};
  try{
   await until(()=>window.i18n&&(document.querySelector('.popup-toolbar')||window.speechSettings));
-  if(label==='settings')await until(()=>!document.querySelector('#settings-dialog').inert);
+  if(label==='settings')await until(()=>!document.querySelector('#settings-dialog .modal-body').inert);
   const native=window.__TAURI__.window.getCurrentWindow();
   for(const [index,language]of ['zh-CN','zh-TW','en','ja'].entries()){
    report.phase=language+' title';

@@ -6,7 +6,10 @@
 | 本地目录 | 用途 | 下载来源 / 转换者 | 上游与许可 |
 | --- | --- | --- | --- |
 | `faster-whisper-tiny` | 快速语音识别 | [Systran/faster-whisper-tiny](https://huggingface.co/Systran/faster-whisper-tiny) | [OpenAI Whisper](https://github.com/openai/whisper)，MIT |
+| `faster-whisper-base` | 轻量语音识别 | [Systran/faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) | [OpenAI Whisper](https://github.com/openai/whisper)，MIT |
 | `faster-whisper-small` | 较准确的语音识别 | [Systran/faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small) | [OpenAI Whisper](https://github.com/openai/whisper)，MIT |
+| `faster-whisper-medium` | 更高精度语音识别 | [Systran/faster-whisper-medium](https://huggingface.co/Systran/faster-whisper-medium) | [OpenAI Whisper](https://github.com/openai/whisper)，MIT |
+| `faster-whisper-large-v3` | 大模型与粤语识别 | [Systran/faster-whisper-large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) | [OpenAI Whisper](https://github.com/openai/whisper)，MIT |
 | `faster-whisper-large-v3-turbo` | 粤语及更高精度识别 | [deepdml/faster-whisper-large-v3-turbo-ct2](https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2) | [OpenAI whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo)，MIT |
 | `opus-mt-en-zh` | 英译中 | [Sams200/opus-mt-en-zh](https://huggingface.co/Sams200/opus-mt-en-zh) | [Helsinki-NLP/opus-mt-en-zh](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh)，Apache-2.0 |
 | `opus-mt-zh-en` | 中译英 | [Sams200/opus-mt-zh-en](https://huggingface.co/Sams200/opus-mt-zh-en) | [Helsinki-NLP/opus-mt-zh-en](https://huggingface.co/Helsinki-NLP/opus-mt-zh-en)，CC-BY-4.0 |

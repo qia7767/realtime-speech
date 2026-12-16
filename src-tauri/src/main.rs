@@ -8,6 +8,8 @@ mod platform;
 use platform::BackgroundCommand;
 mod desktop;
 mod font_families;
+mod model_inventory;
+mod model_downloads;
 mod window_geometry;
 use std::{io::{BufRead,BufReader,Write},process::{Child,Command,Stdio},sync::Mutex};
 use tauri::{Emitter,Manager,State};
@@ -62,7 +64,7 @@ async fn translate_text(app:tauri::AppHandle, direction:String, text:String, wor
   let state=app.state::<TranslatorWorker>();
   let mut guard=state.0[worker_slot].lock().map_err(|e|e.to_string())?;
   if guard.is_none() {
-   let (worker,_)=worker_paths("tiny")?;
+   let worker=worker_program()?;
    let model_direction=match direction.as_str(){"en-yue"=>"en-zh","yue-en"=>"zh-en","ja-zh"|"ja-yue"=>"ja-en","zh-ja"|"yue-ja"=>"zh-en",_=>direction.as_str()};
    let model=worker.parent().and_then(|p|p.parent()).ok_or("无法定位翻译模型")?.join("models").join(format!("opus-mt-{model_direction}"));
    if !model.join("model.bin").is_file(){return Err("未找到本地翻译模型，请保持便携版文件夹完整".into());}
@@ -95,7 +97,7 @@ async fn toggle_translation(app:tauri::AppHandle) -> Result<bool,String> {
 
 #[tauri::command]
 async fn open_settings_window(app:tauri::AppHandle,page:String,kind:Option<String>)->Result<(),String>{
- if !["recognition","translation","windows","recording","general"].contains(&page.as_str()){return Err("设置页面无效".into())}
+ if !["recognition","translation","models","windows","recording","general"].contains(&page.as_str()){return Err("设置页面无效".into())}
  let kind=kind.filter(|k|["transcript","translation","history"].contains(&k.as_str())).unwrap_or_else(||"transcript".into());
  if let Some(window)=app.get_webview_window("settings") {window.show().map_err(|e|e.to_string())?;window.unminimize().map_err(|e|e.to_string())?;window.set_focus().map_err(|e|e.to_string())?;window.emit("settings-page",page).map_err(|e|e.to_string())?;window.emit("settings-kind",kind).map_err(|e|e.to_string())?;}else{
   let window=tauri::WebviewWindowBuilder::new(&app,"settings",tauri::WebviewUrl::App(format!("settings.html?page={page}&kind={kind}").into())).title("设置").theme(Some(tauri::Theme::Light)).decorations(false).shadow(true).inner_size(1240.0,820.0).min_inner_size(620.0,440.0).visible(false).build().map_err(|e|e.to_string())?;window_geometry::restore(&window);
@@ -105,6 +107,34 @@ async fn open_settings_window(app:tauri::AppHandle,page:String,kind:Option<Strin
 fn close_settings_window(window:tauri::WebviewWindow)->Result<(),String>{if window.label()!="settings"{return Err("设置窗口无效".into())}window_geometry::capture(&window.as_ref().window());window_geometry::flush(window.app_handle());window.destroy().map_err(|e|e.to_string())}
 #[tauri::command]
 async fn list_fonts()->Result<Vec<String>,String>{tauri::async_runtime::spawn_blocking(font_families::installed).await.map_err(|e|e.to_string())}
+#[tauri::command]
+async fn list_model_inventory()->Result<serde_json::Value,String>{
+ let root=app_directory()?.join("models");
+ tauri::async_runtime::spawn_blocking(move||model_inventory::inspect(&root)).await.map_err(|e|e.to_string())
+}
+#[tauri::command]
+fn open_models_folder(model_id:Option<String>)->Result<(),String>{
+ let root=app_directory()?.join("models");if model_id.is_none(){std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;}let path=model_inventory::folder(&root,model_id.as_deref())?;
+ platform::open_folder(&path)
+}
+#[tauri::command]
+fn recycle_model_files(app:tauri::AppHandle,model_ids:Vec<String>,release_translations:bool)->Result<serde_json::Value,String>{
+ let root=app_directory()?;
+ let worker=app.state::<Worker>();let active=worker.0.try_lock().map_err(|_|"请停止识别后再删除识别模型")?;
+ let warm=app.state::<WarmWorker>();let loaded=warm.0.try_lock().map_err(|_|"请先卸载所选模型")?;
+ let recognition=model_ids.iter().any(|id|["tiny","base","small","medium","large-v3","large-v3-turbo"].contains(&id.as_str()));
+ if recognition&&active.is_some(){return Err("请停止识别后再删除识别模型".into())}
+ if loaded.as_ref().is_some_and(|model|model_ids.contains(&model.key.0)){return Err("请先卸载所选模型".into())}
+ let translation=model_ids.iter().any(|id|["en-zh","zh-en","ja-en","en-ja"].contains(&id.as_str()));
+ if translation&&!release_translations{return Err("请先关闭翻译后再删除翻译模型".into())}
+ let translators=app.state::<TranslatorWorker>();let mut guards=Vec::new();
+ if translation{for slot in &translators.0{guards.push(slot.try_lock().map_err(|_|"翻译任务尚未结束，请稍后重试")?);}}
+ let result=app.state::<model_downloads::Downloads>().while_unqueued(&model_ids,||{
+  for guard in &mut guards{if let Some(mut process)=guard.take(){let _=process.child.kill();let _=process.child.wait();}}
+  model_inventory::recycle(&root.join("models"),&root.join("exports/model-trash"),&model_ids)
+ })?;
+ let _=app.emit("models-changed",&result);Ok(result)
+}
 #[tauri::command]
 async fn open_popup_window(app:tauri::AppHandle,kind:String)->Result<(),String>{
  if !["transcript","translation","history"].contains(&kind.as_str()){return Err("小窗类型无效".into())}
@@ -153,15 +183,16 @@ fn save_settings(app:tauri::AppHandle,settings:serde_json::Value) -> Result<(),S
 fn set_close_behavior(app:tauri::AppHandle,behavior:String)->Result<(),String>{desktop::set_close_behavior(&app,&behavior)}
 
 fn worker_paths(model_name: &str) -> Result<(std::path::PathBuf,std::path::PathBuf),String> {
- if !["tiny", "small", "large-v3-turbo"].contains(&model_name) {return Err("不支持的模型".into());}
+ if !["tiny", "base", "small", "medium", "large-v3", "large-v3-turbo"].contains(&model_name) {return Err("不支持的模型".into());}
  let dir=app_directory()?;
  let worker=dir.join("worker").join(platform::worker_name()); let model=dir.join("models").join(format!("faster-whisper-{model_name}"));
- if !worker.is_file() || !model.join("model.bin").is_file() {return Err("未找到本地识别组件或模型，请保持便携版文件夹完整".into());} Ok((worker,model))
+ if !worker.is_file() {return Err("未找到本地识别组件，请保持便携版文件夹完整".into());}if !model.join("model.bin").is_file(){return Err("请先在设置的模型列表中下载识别模型".into());} Ok((worker,model))
 }
+fn worker_program()->Result<std::path::PathBuf,String>{let worker=app_directory()?.join("worker").join(platform::worker_name());if !worker.is_file(){return Err("未找到本地识别组件，请保持便携版文件夹完整".into())}Ok(worker)}
 #[tauri::command]
 async fn list_sources(app:tauri::AppHandle) -> Result<serde_json::Value,String> {
  tauri::async_runtime::spawn_blocking(move || {
-  let (worker,_)=worker_paths("tiny")?;
+  let worker=worker_program()?;
   let mut command=Command::new(worker);command.arg("--list-devices").env("PYTHONIOENCODING","utf-8").background().stdout(Stdio::piped()).stderr(Stdio::piped());
   let o=app.state::<ManagedProcesses>().spawn(&mut command)?.wait_with_output().map_err(|e|e.to_string())?;
   let v:serde_json::Value=serde_json::from_slice(&o.stdout).map_err(|e|format!("无法读取设备列表: {e}"))?;
@@ -172,7 +203,7 @@ async fn list_sources(app:tauri::AppHandle) -> Result<serde_json::Value,String> 
 fn start(app:tauri::AppHandle, state:State<Worker>,warm:State<WarmWorker>,sources:Vec<serde_json::Value>,translate:bool,language:String,script:String,context:String,model_name:String,device:String,precision:String,beam:u8,interval:f32,record:bool,record_root:String) -> Result<(),String> {
  if app.state::<ManagedProcesses>().closing.load(std::sync::atomic::Ordering::SeqCst){return Err("程序正在关闭".into())}
  if !["auto","zh","yue","en","ja"].contains(&language.as_str()) || !["simplified","traditional","original"].contains(&script.as_str()) || context.chars().count()>500 {return Err("语言或上下文设置无效".into());}
- if language=="yue" && model_name!="large-v3-turbo" {return Err("粤语识别需要 large-v3-turbo 模型".into());}
+ if language=="yue" && !["large-v3","large-v3-turbo"].contains(&model_name.as_str()) {return Err("粤语识别需要 large-v3 或 large-v3-turbo 模型".into());}
  if !["cpu","cuda"].contains(&device.as_str()) || !["int8","float32","float16","int8_float16"].contains(&precision.as_str()) || ![1,3,5].contains(&beam) || !interval.is_finite() || !(0.5..=20.0).contains(&interval) {return Err("高级设置无效".into());}
  if sources.is_empty() || sources.len()>8 {return Err("请选择 1 到 8 个音频来源".into());}
  for source in &sources {
@@ -370,9 +401,10 @@ fn app_builder()->tauri::Builder<tauri::Wry>{
   .manage(window_geometry::WindowGeometry::default())
   .manage(Worker(Mutex::new(None),Mutex::new(None)))
   .manage(WarmWorker(Mutex::new(None)))
+  .manage(model_downloads::Downloads::default())
   .manage(TranslatorWorker([Mutex::new(None),Mutex::new(None),Mutex::new(None),Mutex::new(None)]))
   .setup(|app|{window_geometry::setup(app.handle());desktop::setup(app)?;Ok(())})
-  .invoke_handler(tauri::generate_handler![load_settings,save_settings,window_geometry::reset_window_geometry,set_close_behavior,load_model,unload_model,list_sources,start,request_stop,set_recognition_paused,set_audio_sources,set_recording,choose_recording_folder,open_recordings,cleanup,copy_text,toggle_transcript,toggle_history,toggle_translation,set_window_pin,set_popup_shadow,open_settings_window,close_settings_window,open_popup_window,list_fonts,translate_text,save_export])
+  .invoke_handler(tauri::generate_handler![load_settings,save_settings,window_geometry::reset_window_geometry,set_close_behavior,load_model,unload_model,list_sources,start,request_stop,set_recognition_paused,set_audio_sources,set_recording,choose_recording_folder,open_recordings,cleanup,copy_text,toggle_transcript,toggle_history,toggle_translation,set_window_pin,set_popup_shadow,open_settings_window,close_settings_window,open_popup_window,list_fonts,list_model_inventory,open_models_folder,model_downloads::model_download_status,model_downloads::start_model_download,model_downloads::install_selected_models,recycle_model_files,model_downloads::cancel_model_download,model_downloads::control_model_download,translate_text,save_export])
   .on_window_event(handle_window_event)
 }
 fn main(){app_builder().run(tauri::generate_context!()).expect("启动失败");

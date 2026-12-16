@@ -45,6 +45,8 @@
   '你好，欢迎使用 Realtime Speech。':['Welcome to Realtime Speech.','你好，歡迎使用 Realtime Speech。','Realtime Speech へようこそ。']
  };
  Object.assign(appearanceMessages,window.SpeechWindowMessages||{});
+ Object.assign(appearanceMessages,window.SpeechModelMessages||{});
+ Object.assign(appearanceMessages,window.SpeechLayoutMessages||{});
  for(const [key,[english,traditional,japanese]]of Object.entries(appearanceMessages)){en[key]=english;trayTraditional[key]=traditional;window.japaneseMap[key]=japanese}
  const messagePrefixes=Object.keys(appearanceMessages).filter(key=>key.endsWith('：'));
  const originalTitle=document.title;let language='zh-CN';const originals=new WeakMap(),attrs=new WeakMap();

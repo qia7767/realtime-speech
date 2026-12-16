@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import types
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 if len(sys.argv) > 1 and sys.argv[1] == 'child':
     import numpy as np

@@ -1,0 +1,6 @@
+{
+  "identifier": "popup-resize",
+  "description": "Resize pop-out windows from their visible client borders",
+  "windows": ["transcript", "translation", "history"],
+  "permissions": ["core:window:allow-start-resize-dragging"]
+}

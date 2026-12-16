@@ -33,6 +33,12 @@ def watch_parent():
 
 watch_parent()
 
+if sys.argv[1:2] == ['--install-model']:
+    from model_download import main as install_model
+    sys.stdin.reconfigure(encoding='utf-8')
+    sys.stdout.reconfigure(encoding='utf-8')
+    raise SystemExit(install_model(sys.argv[2:]))
+
 import ctranslate2
 
 import numpy as np
@@ -205,12 +211,11 @@ def run_session(args):
     if initially_recording: recording_enabled.set()
     recording_lock = threading.Lock()
     # Keep final segments even when inference is slower than capture.
-    chunks = queue.Queue()
-    preview_pending = [threading.Event() for _ in selected]
+    from speech_work_queue import SpeechWorkQueue
+    chunks = SpeechWorkQueue()
 
     def capture(source_index, source, source_stop):
         kind, device_id, source_name = source["kind"], source["id"], source["name"]
-        pending = preview_pending[source_index]
         # WASAPI's COM initialization is per-thread.
         result = ctypes.windll.ole32.CoInitializeEx(None, 0) if sys.platform == 'win32' else None
         com_owned = result in (0, 1)
@@ -313,13 +318,12 @@ def run_session(args):
                         pre_roll.append(frame)
                         pre_roll = pre_roll[-1:]
                     duration = sum(len(x) for x in speech_parts)
-                    if in_speech and silent < rate and duration >= rate * interval and duration - last_preview >= rate * interval and not pending.is_set():
+                    if in_speech and silent < rate and duration >= rate * interval and duration - last_preview >= rate * interval:
                         try:
-                            pending.set()
                             chunks.put_nowait(('preview', source_index, utterance_id, start_time, np.concatenate(speech_parts)))
                             last_preview = duration
                         except queue.Full:
-                            pending.clear()
+                            pass
                     if in_speech and (silent >= rate or duration >= rate * 20):
                         try:
                             chunks.put_nowait(('final', source_index, utterance_id, start_time, np.concatenate(speech_parts)))
@@ -375,8 +379,7 @@ def run_session(args):
                             if mode == 'final':
                                 emit({'type': 'translation_error', 'id': utterance_id, 'message': str(exc)})
                 finally:
-                    if mode == 'preview':
-                        preview_pending[source_index].clear()
+                    pass
         except Exception as e:
             traceback.print_exc(file=sys.stderr)
             emit({'type': 'error', 'message': str(e)})
@@ -441,7 +444,6 @@ def run_session(args):
                     with recording_lock:
                         index = len(selected)
                         selected.append(source)
-                        preview_pending.append(threading.Event())
                         if recording_dir and (Path(recording_dir) / 'sources.json').exists():
                             (Path(recording_dir) / 'sources.json').write_text(json.dumps({'sources': [{'index': i+1, 'name': x['name'], 'kind': x['kind']} for i, x in enumerate(selected)]}, ensure_ascii=False, indent=2), encoding='utf-8')
                     start_source(index, source)
