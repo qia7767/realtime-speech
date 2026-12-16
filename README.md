@@ -48,7 +48,7 @@ Windows 与 Linux 共用模型包。**Windows v0.4.0 与 Linux v0.3.0 均复用 
 | 模型包 | 包含内容 | 是否需要 |
 | --- | --- | --- |
 | [通用模型 v1](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-models-core-v1.zip) | Whisper tiny、small，以及中英日翻译模型 | 可在应用内安装，或下载本离线包 |
-| [large-v3-turbo v1](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-model-large-v3-turbo-v1.zip) | large-v3-turbo 识别模型 | 粤语识别必需；其他语言可按需选用 |
+| [large-v3-turbo v1](https://github.com/qia7767/realtime-speech/releases/download/v0.1.0/RealtimeSpeech-model-large-v3-turbo-v1.zip) | large-v3-turbo 识别模型 | 可用于粤语；也可在应用内安装 large-v3 |
 
 在 Windows v0.4.0 的「设置 → 模型列表」中，可搜索并勾选模型后批量安装，选择 Hugging Face / HF Mirror 下载源和 1–8 下载线程，并查看进度、暂停或续传。只有点击安装才会下载权重；准备好模型后可离线使用。
 
@@ -68,7 +68,7 @@ RealtimeSpeech/
 ├── models/
 │   ├── faster-whisper-tiny/
 │   ├── faster-whisper-small/
-│   ├── faster-whisper-large-v3-turbo/    # 可选；粤语必需
+│   ├── faster-whisper-large-v3-turbo/    # 可选；支持粤语
 │   └── opus-mt-*/
 ├── LICENSE
 └── licenses/
@@ -139,7 +139,7 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 | --- | --- |
 | 多路音频 | 同时采集麦克风和系统播放声音，每路分别识别并标记来源 |
 | 滚动预览 | 说话期间持续更新预览，停顿后生成带时间戳的正式记录 |
-| 语音语言 | 中文简体、中文繁体、粤语、英语、日语与自动检测；粤语使用 large-v3-turbo |
+| 语音语言 | 中文简体、中文繁体、粤语、英语、日语与自动检测；粤语使用 large-v3 或 large-v3-turbo |
 | 本地翻译 | 中英、日英双向翻译，以及经英语中转的中日互译；粤语翻译复用中文模型，属于试验功能 |
 | 复制与导出 | 整行点击复制、选词复制、自动复制最新原文，以及勾选记录导出 |
 | 识别设置 | 模型、CPU / GPU、计算精度、识别精度、0.5–20 秒自定义预览间隔与上下文提示 |
@@ -179,13 +179,13 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 
 Linux 音频使用 PulseAudio 协议，可连接 PulseAudio 或 PipeWire 的 `pipewire-pulse` 服务。托盘显示取决于桌面环境的 StatusNotifier 支持，Wayland 置顶行为受合成器限制。其他发行版和旧版 glibc 尚未验证，详见 [Linux 使用与构建说明](docs/LINUX.md)。
 
-v0.3.0 已验证 Windows / Linux 本地转写、四个中英日直接翻译方向、模型预加载及退出清理。Linux 另验证了虚拟系统音频采集、暂停后写入同一录音、便携目录迁移和重复启动。界面检查覆盖主窗口、三种小窗及独立设置窗口，包含四种界面语言与原生标题切换；测试使用合成音频、演示文字和独立显示环境。
+Windows v0.4.0 已验证合成音频离线转写、四个中英日直接翻译方向、模型预加载与退出清理、下载与续传、预设同步及四种语言的界面交互。Linux v0.3.0 另验证了虚拟系统音频采集、暂停后写入同一录音、便携目录迁移和重复启动。界面检查使用隔离环境与演示文字，不主动采集用户音频。
 
 ## 常见问题
 
 ### 新电脑只下载 windows-x64.zip 就有全部功能吗？
 
-还需要模型。`RealtimeSpeech-v0.3.0-windows-x64.zip` 包含程序、Python 运行时和 NVIDIA 运行库，不包含模型权重；如需包含当前全部模型及粤语能力，请同时下载「通用模型 v1」和「large-v3-turbo v1」，与程序包合并解压。三个包的下载链接见 [下载与安装](#下载与安装)。
+还需要模型。`RealtimeSpeech-v0.4.0-windows-x64.zip` 包含程序、Python 运行时和 NVIDIA 运行库，不包含模型权重。可在「设置 → 模型列表」安装所需模型；离线准备时，下载「通用模型 v1」和按需选用的「large-v3-turbo v1」，与程序包合并解压。下载链接见 [下载与安装](#下载与安装)。
 
 Windows 需要可用的 [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2)。使用 CPU 即可运行识别与翻译；GPU 加速另外需要兼容的 NVIDIA 显卡与驱动，驱动不随 ZIP 提供。程序和模型准备好后，识别与翻译可在本地离线运行，无需安装 Python。
 
